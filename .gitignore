@@ -20,6 +20,7 @@ Thumbs.db
 # ===============================
 *google-services.json
 *firebase-service-account*.json
+backend/src/main/resources/ai-settings.properties
 *.keystore
 *.jks
 local.properties
