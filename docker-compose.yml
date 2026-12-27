@@ -33,12 +33,13 @@ services:
   # Spring Boot Backend
   # ============================================================
   backend:
+    profiles: ["full"]
     build:
       context: ./backend
       dockerfile: Dockerfile
     image: personal-finance-backend:latest
     container_name: finance_backend
-    restart: unless-stopped
+    restart: "no"
     ports:
       - "8080:8080"
     environment:
