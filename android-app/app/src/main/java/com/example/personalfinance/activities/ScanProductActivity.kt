@@ -281,14 +281,14 @@ class ScanProductActivity : AppCompatActivity() {
                     call: Call<ApiResponse<AiProductResult>>,
                     response: Response<ApiResponse<AiProductResult>>
                 ) {
-                    var categoryId = 7 // Default to 'other' (Khác)
+                    var categoryId = 0
                     var aiProductLogId = 0
 
                     val body = response.body()
                     if (response.isSuccessful && body?.isSuccess == true) {
                         val result = body.data
                         if (result != null) {
-                            categoryId = result.suggestedCategoryId ?: 7
+                            categoryId = result.suggestedCategoryId ?: 0
                             aiProductLogId = result.aiProductLogId ?: 0
                         }
                     } else {
@@ -300,7 +300,7 @@ class ScanProductActivity : AppCompatActivity() {
 
                 override fun onFailure(call: Call<ApiResponse<AiProductResult>>, t: Throwable) {
                     Log.e("ScanProductActivity", "Classification network failure", t)
-                    openTransactionForm(7, detectedProductName, imageUri, 0)
+                    openTransactionForm(0, detectedProductName, imageUri, 0)
                 }
             })
     }

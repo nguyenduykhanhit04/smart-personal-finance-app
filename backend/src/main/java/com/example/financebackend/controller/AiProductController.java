@@ -1,12 +1,12 @@
 package com.example.financebackend.controller;
 
-import com.example.financebackend.dto.CategoryDTO;
 import com.example.financebackend.dto.request.AiProductClassifyRequest;
 import com.example.financebackend.dto.request.AiProductFeedbackRequest;
 import com.example.financebackend.dto.response.AiProductResponse;
 import com.example.financebackend.dto.response.ApiResponse;
 import com.example.financebackend.exception.ResourceNotFoundException;
 import com.example.financebackend.model.AiProductLog;
+import com.example.financebackend.model.Category;
 import com.example.financebackend.service.CategoryService;
 import com.example.financebackend.service.ai.AiProductService;
 import com.example.financebackend.service.ai.ProductClassifierService;
@@ -42,13 +42,15 @@ public class AiProductController {
     public ResponseEntity<ApiResponse<AiProductResponse>> classifyProduct(@Valid @RequestBody AiProductClassifyRequest request) {
         logger.info("YOLO classify request userId={}, detectionsCount={}", request.getUserId(), request.getDetections().size());
 
-        int suggestedCategoryId = productClassifierService.classify(request.getDetections());
+        int modelCategoryId = productClassifierService.classify(request.getDetections());
+        String categoryKeyword = mapModelCategoryIdToKeyword(modelCategoryId);
 
-        CategoryDTO category = categoryService.getCategoriesByUserId(request.getUserId()).stream()
-                .filter(c -> c.getCategoryId().equals(suggestedCategoryId))
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + suggestedCategoryId));
-        String categoryName = category.getCategoryName();
+        Category resolvedCategory = categoryService.findCategoryByKeyword(request.getUserId(), categoryKeyword);
+        if (resolvedCategory == null) {
+            throw new ResourceNotFoundException("Category not found for keyword: " + categoryKeyword);
+        }
+        int suggestedCategoryId = resolvedCategory.getCategoryId();
+        String categoryName = resolvedCategory.getCategoryName();
 
         String rawYoloJson = "[]";
         try {
@@ -65,6 +67,23 @@ public class AiProductController {
         result.setSuggestedCategoryName(categoryName);
 
         return ResponseEntity.ok(ApiResponse.success("Product classified successfully", result));
+    }
+
+    private String mapModelCategoryIdToKeyword(int modelCategoryId) {
+        switch (modelCategoryId) {
+            case 1:
+                return "food";
+            case 2:
+                return "transport";
+            case 3:
+                return "shopping";
+            case 5:
+                return "entertainment";
+            case 6:
+                return "health";
+            default:
+                return "other";
+        }
     }
 
     @PostMapping("/feedback")
