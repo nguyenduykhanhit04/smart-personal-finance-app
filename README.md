@@ -8,10 +8,11 @@
 ## 🌟 Tính năng nổi bật
 
 - 📊 **Quản lý thu chi toàn diện:** Theo dõi dòng tiền, thu nhập, chi phí và số dư các tài khoản/ví điện tử (Tiền mặt, Ngân hàng, Ví điện tử) theo thời gian thực.
-- 🧾 **Quét hóa đơn thông minh (OCR + AI):** Kết hợp Google ML Kit Text Recognition (OCR offline trên thiết bị) và **Google Gemini 2.5 Flash LLM** để bóc tách tức thì tổng tiền, ngày tháng, tên cửa hàng và danh mục giao dịch từ hóa đơn, tự động điền form thêm giao dịch.
+- 🧾 **Quét hóa đơn thông minh (OCR + AI):** Google ML Kit Text Recognition đọc nội dung hóa đơn trên thiết bị; backend dùng Gemini để bóc tách số tiền, ngày, cửa hàng và gợi ý danh mục. Khi Gemini không khả dụng, hệ thống dùng bộ phân tích hóa đơn cục bộ.
 - 📸 **Nhận diện sản phẩm bằng Camera AI:** 
   - Mô hình **YOLOv8** phát hiện 18 nhóm mặt hàng/sản phẩm trực tiếp qua camera với khung nhận diện (Bounding Box) thời gian thực.
   - Mô hình **Random Forest** (triển khai qua Microsoft ONNX Runtime Java) phân tích 27 đặc trưng đa chiều để gợi ý chuẩn xác danh mục chi tiêu.
+  - Người dùng có thể gửi phản hồi về kết quả quét hóa đơn và phân loại sản phẩm để lưu nhận xét gắn với lịch sử AI.
 - 🎯 **Quản lý ngân sách & Cảnh báo vượt hạn mức:** Thiết lập hạn mức chi tiêu theo danh mục/tháng. Thanh tiến độ trực quan tự động đổi màu cảnh báo khi tiệm cận hoặc vượt quá ngân sách.
 - 🔄 **Giao dịch định kỳ (Recurring Transactions):** Tự động lên lịch và ghi nhận các khoản chi cố định (tiền thuê nhà, hóa đơn điện nước, dịch vụ định kỳ) qua Cronjob 00:00 hàng ngày, kèm tiện ích kích hoạt tức thì (`POST /api/recurring-transactions/trigger`) hỗ trợ kiểm thử và demo nhanh.
 - 📈 **Báo cáo & Phân tích trực quan:** Biểu đồ cơ cấu chi tiêu (PieChart) và xu hướng tài chính (BarChart) đa góc nhìn (theo tháng, theo năm) với MPAndroidChart.
@@ -45,10 +46,10 @@
 │                     BACKEND API (Spring Boot 3 - Java 21)                    │
 │  ├── Spring Security + FirebaseAuthFilter: Xác thực Token tập trung          │
 │  ├── Controller Layer: 11 REST Controllers chuẩn hóa ApiResponse<T>          │
-│  ├── Test Suite: 78 Automated Unit & Integration Tests (100% Passed)         │
+│  ├── Test Suite: JUnit 5 + Mockito (xem backend/src/test)                    │
 │  ├── Bean Validation: Kiểm soát chặt chẽ dữ liệu đầu vào (@Valid)            │
 │  ├── Service Layer: Xử lý toàn bộ logic nghiệp vụ tài chính                  │
-│  ├── GeminiService: Tích hợp Google Gemini 2.5 Flash LLM bóc tách JSON       │
+│  ├── GeminiService: Tích hợp Gemini để bóc tách dữ liệu hóa đơn              │
 │  ├── AI Engine: Microsoft ONNX Runtime Java nạp Random Forest Model          │
 │  │   └── Cơ chế Fallback sang Rule-based Engine khi thiếu môi trường native  │
 │  └── Spring Data JPA & Hibernate ORM: Quản lý truy xuất dữ liệu              │
@@ -77,15 +78,11 @@ smart-personal-finance-app/
 ├── backend/                # [XEM CHI TIẾT](backend/README.md) - REST API Spring Boot 3 & ONNX Runtime
 ├── database/               # [XEM CHI TIẾT](database/README.md) - Thiết kế CSDL MySQL 8 & Seed Data
 ├── ai-pipeline/            # [XEM CHI TIẾT](ai-pipeline/README.md) - Pipeline huấn luyện YOLOv8 & Random Forest
-├── mds/                    # [XEM CHI TIẾT](mds/README.md) - Tài liệu Kỹ thuật Kiến trúc & Chức năng chuẩn mực (26 file)
-├── docs/                   # Hồ sơ báo cáo Đồ án tốt nghiệp toàn diện:
-│   ├── KE_HOACH_DO_AN.md                     # Kế hoạch tiến độ 15 tuần chuẩn
-│   ├── TAI_LIEU_THIET_KE_VA_TRIEN_KHAI_DATN.md# Tài liệu toàn văn thiết kế & triển khai
-│   ├── Chuong1_TongQuan.md                   # Chương 1: Tổng quan đề tài
-│   ├── Chuong2_PhanTichThietKe.md            # Chương 2: Phân tích và thiết kế hệ thống
-│   ├── Chuong3_CaiDatThucNghiem.md           # Chương 3: Cài đặt và thực nghiệm hệ thống
-│   ├── Chuong4_KetLuanHuongPhatTrien.md      # Chương 4: Kết luận và hướng phát triển
-│   └── TaiLieuThamKhao.md                    # Danh mục tài liệu tham khảo chuẩn học thuật
+├── documents/mds/          # [XEM CHI TIẾT](documents/mds/README.md) - Đặc tả 16 chức năng, CSDL và ma trận truy vết
+├── documents/              # Báo cáo, hướng dẫn và hồ sơ thiết kế đồ án (.md, .docx, .pdf)
+│   ├── HO_SO_THIET_KE_HE_THONG/
+│   ├── HO_SO_TAI_LIEU_DO_AN_TOT_NGHIEP/
+│   └── Báo cáo chuẩn/
 ├── INTEGRATIONS.md         # [XEM CHI TIẾT](INTEGRATIONS.md) - Tổng hợp 10 điểm tích hợp công nghệ đặc biệt
 ├── docker-compose.yml      # Cấu hình khởi chạy toàn bộ hệ thống bằng Docker
 └── README.md               # Tài liệu tổng quan dự án
@@ -96,10 +93,10 @@ smart-personal-finance-app/
 ## ⚡ Hướng dẫn Khởi chạy Nhanh (Quick Start)
 
 ### 1. Khởi chạy Backend & Database bằng Docker (Khuyên dùng)
-Hệ thống đã được đóng gói hoàn chỉnh bằng **Docker Compose**. Bạn chỉ cần cài đặt Docker Desktop và chạy lệnh duy nhất:
+Docker Compose mặc định khởi động MySQL. Để chạy cả backend, bật profile `full`:
 
 ```bash
-docker compose up -d --build
+docker compose --profile full up -d --build
 ```
 
 Kiểm tra trạng thái các container:
@@ -149,7 +146,7 @@ Bạn có thể kết nối bất kỳ phần mềm quản lý CSDL nào vào c�
 | :--- | :--- |
 | **Mobile App** | Kotlin, Android SDK 34, MVVM, ViewBinding, LiveData, Coroutines (LifecycleScope), CameraX, Retrofit 2, OkHttp 4, MPAndroidChart |
 | **Backend API** | Java 21, Spring Boot 3.2.5, Spring Security, Spring Data JPA, Hibernate, Bean Validation, Lombok |
-| **AI / Machine Learning** | Google ML Kit (OCR), Ultralytics YOLOv8 (TFLite), Scikit-learn Random Forest, Microsoft ONNX Runtime Java, **Google Gemini 2.5 Flash** |
+| **AI / Machine Learning** | Google ML Kit (OCR), Gemini (phân tích hóa đơn), Ultralytics YOLOv8 (TFLite), Scikit-learn Random Forest, Microsoft ONNX Runtime Java |
 | **Cơ sở dữ liệu** | MySQL 8.0 Community Server (utf8mb4 / utf8mb4_unicode_ci) |
 | **Xác thực & Cloud** | Firebase Authentication, Firebase Admin SDK |
 | **DevOps & Triển khai**| Docker, Docker Compose, Multi-stage Docker build, Eclipse Temurin JRE 21 |
