@@ -14,7 +14,7 @@ Dịch vụ RESTful API trung tâm của ứng dụng Quản lý Tài chính Cá
 - **Giảm mã (Boilerplate Reduction):** Lombok (tự sinh getter/setter/constructor/builder).
 - **AI & Machine Learning Inference:**
   - Microsoft ONNX Runtime Java (`ai.onnxruntime:1.17.1`) - Nạp và dự đoán trực tiếp mô hình Random Forest (`random_forest_model.onnx`).
-  - **Google Gemini 2.5 Flash** (Generative AI LLM) - Bóc tách dữ liệu có cấu trúc JSON từ text thô OCR hóa đơn.
+  - **Google Gemini** (Generative AI LLM) - Bóc tách dữ liệu có cấu trúc JSON từ text thô OCR hóa đơn.
   - Smile Machine Learning (`com.github.haifengl:smile-core:3.0.2`).
 - **Build tool & Containerization:** Apache Maven 3.9+, Docker, Docker Compose (Multi-stage build / JRE 21 Temurin).
 
@@ -46,8 +46,8 @@ backend/
 │   │   │   ├── dto/                  # Data Transfer Objects
 │   │   │   │   ├── request/          # DTO nhận từ Client có tích hợp Bean Validation
 │   │   │   │   │   ├── LoginRequest.java
-│   │   │   │   │   ├── TransactionRequest.java
-│   │   │   │   │   ├── BudgetRequest.java
+│   │   │   │   │   ├── AiProductClassifyRequest.java
+│   │   │   │   │   ├── AiProductFeedbackRequest.java
 │   │   │   │   │   └── ...
 │   │   │   │   └── response/         # Chuẩn hóa ApiResponse<T> trả về cho Client
 │   │   │   │       ├── ApiResponse.java
@@ -63,8 +63,8 @@ backend/
 │   │   │       ├── ai/               # Dịch vụ AI (ONNX, Rule-based, Gemini)
 │   │   │       │   ├── AiProductService.java       # Quản lý log AI nhận diện sản phẩm
 │   │   │       │   ├── AiScanService.java          # Quản lý log AI quét hóa đơn
-│   │   │       │   ├── ExpenseClassifierService.java  # Rule-based Fallback classifier
-│   │   │       │   ├── GeminiService.java          # Tích hợp Google Gemini 2.5 Flash LLM
+│   │   │       │   ├── ocr/ReceiptParser.java        # Phân tích hóa đơn khi Gemini lỗi
+│   │   │       │   ├── GeminiService.java          # Tích hợp Google Gemini LLM
 │   │   │       │   ├── ProductClassifierService.java  # ONNX Runtime Random Forest
 │   │   │       │   └── ocr/                    # Utilities xử lý OCR
 │   │   │       └── ...                   # Các Service triển khai cụ thể
@@ -72,7 +72,7 @@ backend/
 │   │       ├── application.properties
 │   │       ├── firebase-service-account.json # Chứng chỉ Firebase Admin SDK
 │   │       └── random_forest_model.onnx      # Mô hình Random Forest đã biên dịch ONNX
-│   └── test/                         # Unit Tests & Integration Tests (78/78 passed - 100% success)
+│   └── test/                         # Unit Tests & Integration Tests
 ├── Dockerfile                        # Dockerfile đóng gói ứng dụng trên nền JRE 21
 ├── pom.xml                           # Quản lý dependencies Maven
 └── README.md
@@ -89,7 +89,7 @@ Mọi phản hồi từ Backend đều tuân thủ định dạng thống nhất
   "success": true,
   "status": "success",
   "message": "Thao tác thành công",
-  "data": { ... },
+  "data": {},
   "errors": null
 }
 ```
@@ -113,128 +113,70 @@ Khi có lỗi xác thực hoặc lỗi hệ thống, mã lỗi HTTP chuẩn (400
 
 ---
 
-## 📡 Danh sách các API Endpoints
+## 36 API trong 11 controller
 
-### 🔐 1. Xác thực & Đăng nhập (`/api/auth`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/api/auth/firebase-login` | Public | Đăng nhập/Đồng bộ tài khoản Firebase vào MySQL |
+Các đường dẫn dưới đây có tiền tố `/api`. Với danh sách theo người dùng, truyền `userId` trong query string. Ngày có dạng `YYYY-MM-DD`.
 
-### 👤 2. Quản lý Người dùng (`/api/users`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/users/{id}` | Token | Lấy thông tin người dùng theo ID |
-| `GET` | `/api/users/firebase/{uid}` | Token | Lấy thông tin người dùng theo Firebase UID |
-| `PUT` | `/api/users/{id}` | Token | Cập nhật thông tin cá nhân |
+| Nhóm | Phương thức và đường dẫn | Tham số hoặc mục đích |
+| --- | --- | --- |
+| Xác thực | `POST /auth/firebase-login`, `POST /auth/demo-login` | Đồng bộ Firebase hoặc đăng nhập demo |
+| Hồ sơ | `GET /users/{id}`, `PUT /users/{id}`, `POST /users/{id}/avatar` | Ảnh đại diện dùng multipart `file` |
+| Ví | `GET /accounts`, `POST /accounts`, `PUT /accounts/{id}`, `DELETE /accounts/{id}` | Danh sách, tạo, sửa và xóa ví |
+| Danh mục | `GET /categories`, `POST /categories`, `PUT /categories/{id}`, `DELETE /categories/{id}` | Danh mục mặc định và cá nhân |
+| Giao dịch | `GET /transactions`, `POST /transactions`, `GET /transactions/{id}`, `PUT /transactions/{id}`, `DELETE /transactions/{id}` | Danh sách có thể lọc theo `startDate`, `endDate` |
+| Chứng từ | `POST /transaction-images/upload` | Multipart gồm `transactionId` và `file` |
+| Ngân sách | `GET /budgets`, `POST /budgets`, `GET /budgets/{id}`, `PUT /budgets/{id}`, `DELETE /budgets/{id}` | Bộ lọc `activeDate` tùy chọn |
+| Định kỳ | `GET /recurring-transactions`, `POST /recurring-transactions`, `PUT /recurring-transactions/{id}`, `DELETE /recurring-transactions/{id}`, `POST /recurring-transactions/trigger` | Lịch chạy lúc 00:05 giờ Việt Nam. Gọi trigger có thể tạo giao dịch đến hạn |
+| Báo cáo | `GET /reports/daily`, `GET /reports/monthly`, `GET /reports/by-category` | Ngoài `userId`, lần lượt truyền `date`, cặp `year` và `month`, hoặc cặp `startDate` và `endDate` |
+| Hóa đơn | `POST /ai-scan/classify`, `POST /ai-scan/feedback` | Phân tích văn bản OCR và ghi nhận phản hồi |
+| Sản phẩm | `POST /ai-product/classify`, `POST /ai-product/feedback` | Phân loại vật thể và liên kết `aiProductLogId` với `transactionId` |
 
-### 💳 3. Quản lý Ví & Tài khoản (`/api/accounts`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/accounts?userId={id}` | Token | Lấy danh sách ví/tài khoản của người dùng |
-| `GET` | `/api/accounts/{id}` | Token | Xem chi tiết số dư tài khoản |
-| `POST` | `/api/accounts` | Token | Tạo ví mới (Tiền mặt, Ngân hàng, Ví điện tử) |
-| `PUT` | `/api/accounts/{id}` | Token | Sửa tên ví hoặc cập nhật số dư |
-| `DELETE` | `/api/accounts/{id}` | Token | Xóa tài khoản |
+## Cấu hình và chạy backend
 
-### 💸 4. Giao dịch Thu Chi (`/api/transactions`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/transactions?userId={id}` | Token | Lấy lịch sử giao dịch (hỗ trợ lọc ngày/tháng) |
-| `GET` | `/api/transactions/{id}` | Token | Chi tiết giao dịch |
-| `POST` | `/api/transactions` | Token | Thêm giao dịch thu/chi mới (Tự động cập nhật số dư ví) |
-| `PUT` | `/api/transactions/{id}` | Token | Sửa thông tin giao dịch |
-| `DELETE` | `/api/transactions/{id}` | Token | Xóa giao dịch (Tự động hoàn lại số dư ví) |
-| `POST` | `/api/transactions/{id}/images` | Token | Tải lên ảnh hóa đơn/chứng từ đính kèm (Multipart) |
+Trong `src/main/resources/`, chuẩn bị `firebase-service-account.json` cùng dự án Firebase với Android. Tạo `ai-settings.properties` với hai thuộc tính mà `GeminiService` đọc. Ví dụ theo cấu hình cục bộ hiện tại
 
-### 🏷️ 5. Danh mục Thu Chi (`/api/categories`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/categories?userId={id}` | Token | Lấy danh mục mặc định hệ thống + danh mục người dùng |
-| `POST` | `/api/categories` | Token | Tạo danh mục chi tiêu/thu nhập mới |
-| `PUT` | `/api/categories/{id}` | Token | Cập nhật tên, màu sắc hoặc icon danh mục |
-| `DELETE` | `/api/categories/{id}` | Token | Xóa danh mục |
-
-### 🎯 6. Ngân sách & Hạn mức (`/api/budgets`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/budgets?userId={id}&month={m}&year={y}` | Token | Lấy danh sách ngân sách tháng |
-| `POST` | `/api/budgets` | Token | Thiết lập hạn mức chi tiêu theo danh mục |
-| `PUT` | `/api/budgets/{id}` | Token | Điều chỉnh hạn mức ngân sách |
-| `DELETE` | `/api/budgets/{id}` | Token | Xóa thiết lập ngân sách |
-
-### ⏰ 7. Giao dịch Định kỳ (`/api/recurring-transactions`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/recurring-transactions?userId={id}` | Token | Lấy danh sách khoản chi cố định định kỳ |
-| `POST` | `/api/recurring-transactions` | Token | Tạo lịch định kỳ mới (Ngày/Tuần/Tháng/Năm) |
-| `PUT` | `/api/recurring-transactions/{id}` | Token | Sửa lịch định kỳ hoặc tạm dừng |
-| `DELETE` | `/api/recurring-transactions/{id}` | Token | Hủy lịch định kỳ |
-| `POST` | `/api/recurring-transactions/trigger` | Token | Kích hoạt quét và phát sinh giao dịch định kỳ tức thì (Demo/Testing) |
-
-### 🤖 8. Dịch vụ Trí tuệ Nhân tạo (`/api/ai`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `POST` | `/api/ai/scan-bill` | Token | OCR trích xuất text hóa đơn + **Gemini LLM** phân tích JSON (tiền, ngày, cửa hàng) |
-| `POST` | `/api/ai/classify-product` | Token | Nhận danh sách vật thể từ YOLO -> Phân loại danh mục qua ONNX Random Forest |
-
-### 📊 9. Báo cáo & Thống kê (`/api/reports`)
-| Method | Endpoint | Yêu cầu Auth | Mô tả |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/reports/monthly?userId={id}&month={m}&year={y}` | Token | Thống kê tổng thu, tổng chi và tỷ lệ danh mục theo tháng |
-| `GET` | `/api/reports/annual?userId={id}&year={y}` | Token | Biểu đồ biến động thu chi 12 tháng trong năm |
-
----
-
-## 🧠 Tích hợp Mô hình AI
-
-### 1. ONNX Runtime - Random Forest Classifier
-Lớp `ProductClassifierService` xử lý thông minh kết quả nhận diện từ Camera thiết bị:
-1. Tiếp nhận danh sách nhận diện từ Mobile: Nhãn sản phẩm (`coffee_cup`, `fastfood`, `clothes`...) kèm xác suất nhận diện (`confidence`).
-2. Vector hóa thành 27 đặc trưng (`RF_FEATURES`): bao gồm cờ nhị phân từng nhãn, số lượng nhóm danh mục và thống kê độ tin cậy.
-3. Chạy suy luận qua Microsoft ONNX Runtime Java với mô hình [random_forest_model.onnx](file:///d:/Project/KHMT/DATN/backend/src/main/resources/random_forest_model.onnx).
-4. **Cơ chế chịu lỗi (Graceful Fallback):** Nếu môi trường thiếu thư viện native hoặc không tìm thấy mô hình, hệ thống tự động chuyển sang bộ quy tắc suy luận heuristic (Rule-based Fallback), đảm bảo ứng dụng không bao giờ bị dừng đột ngột.
-
-### 2. Google Gemini 2.5 Flash - LLM Hóa đơn
-Lớp `GeminiService` thiện hóa kết quả OCR từ Google ML Kit:
-1. Nhận `rawText` thô từ OCR (toàn bộ văn bản trên hóa đơn).
-2. Gửi prompt kỹ thuật ngữ cảnh kèm JSON Schema đến **Google Gemini 2.5 Flash API**.
-3. Nhận và giải mã phản hồi JSON có cấu trúc:
-   ```json
-   {
-     "merchant": "Highlands Coffee",
-     "amount": 89000,
-     "date": "2026-10-04",
-     "category": "food"
-   }
-   ```
-4. Trả về đối tượng `BillScanResult` được điền tự động vào form giao dịch trên Android.
-
----
-
-## ⚙️ Hướng dẫn Chạy Backend
-
-### Cách 1: Khởi chạy nhanh bằng Docker (Khuyên dùng)
-Tại thư mục gốc dự án:
-```bash
-docker compose up -d --build backend
+```properties
+gemini.api.key=${GEMINI_API_KEY:}
+gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
 ```
-- Server sẽ chạy tại: `http://localhost:8080`.
-- Xem logs ứng dụng: `docker logs -f finance_backend`.
 
-### Cách 2: Khởi chạy bằng Maven trên máy phát triển
-Yêu cầu: JDK 21 trở lên, MySQL 8.0 đang chạy.
-```bash
+Giữ khóa và tệp tài khoản dịch vụ ngoài Git. Với Maven, đặt biến môi trường `GEMINI_API_KEY` trong phiên chạy. Với Docker, khai báo thêm `GEMINI_API_KEY: ${GEMINI_API_KEY}` trong `services.backend.environment` để chuyển biến từ máy chủ vào container. Chỉ dùng image chứa cấu hình riêng trên máy phát triển.
+
+Từ thư mục gốc, chọn một cách chạy
+
+```powershell
+# MySQL và API trong Docker
+docker compose --profile full up -d --build
+docker compose --profile full logs --tail 80 backend
+```
+
+```powershell
+# MySQL trong Docker, API chạy bằng JDK 21 và Maven
+docker compose up -d db
 cd backend
-mvn clean spring-boot:run
+mvn spring-boot:run
 ```
 
-### Chạy kiểm thử tự động (Automated Tests)
-```bash
-mvn test
-```
-*(Toàn bộ **78/78 Tests** bao phủ 9 Controllers với Spring MockMvc và 8 Services với Mockito/JUnit 5 đều chạy thành công 100%, 0 failures, 0 errors).*
+Compose chờ MySQL sẵn sàng rồi khởi động API ở cổng 8080. Backend đặt `restart: "no"`. Khi tiến trình dừng, xem log rồi chạy lại lệnh khởi động.
 
----
+## Kiểm tra hai luồng AI
+
+- **Hóa đơn**. Android gửi văn bản ML Kit. Nếu Gemini phát sinh lỗi, `AiScanController` dùng `ReceiptParser` trên backend và suy ra danh mục bằng từ khóa.
+- **Sản phẩm**. Random Forest ONNX nhận 27 đặc trưng. Ví dụ, mã mô hình 3 tương ứng với `shopping`. `AiProductController` gọi `findCategoryByKeyword` theo người dùng và trả ID thực tế trong `suggestedCategoryId`. Nếu không có danh mục phù hợp, controller ném `ResourceNotFoundException`.
+
+## Kiểm thử backend
+
+Ngày **29/12/2026**, Maven 3.9.14 và JDK 21 chạy `mvn -o test` với các thư viện đã có trên máy. Kết quả **BUILD SUCCESS** trong 25,810 giây. Cả **90/90** bài kiểm thử đều đạt, không có lỗi hoặc bài bị bỏ qua.
+
+| Tầng | Số lớp kiểm thử | Số bài đạt |
+| --- | ---: | ---: |
+| Controller | 10 | 37/37 |
+| Service | 8 | 53/53 |
+| **Tổng** | **18** | **90/90** |
+
+Trong 37 bài kiểm thử controller, `AiProductControllerTest` có 2 bài kiểm tra việc tra ID danh mục thực tế theo từ khóa và xử lý trường hợp không tìm thấy danh mục.
+
+Trong `backend/`, chạy `mvn test` để kiểm thử toàn bộ backend hoặc `mvn -Dtest=AiProductControllerTest test` để kiểm tra riêng hai trường hợp trên. Maven Surefire ghi kết quả từng lớp vào `target/surefire-reports/`.
 
 ## 👨‍🎓 Thông tin Đề tài Đồ án Tốt nghiệp
 - **Đề tài:** Xây dựng ứng dụng quản lý tài chính cá nhân thông minh tích hợp Trí tuệ Nhân tạo và Thị giác Máy tính trên nền tảng Android

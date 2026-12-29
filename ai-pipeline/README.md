@@ -4,7 +4,7 @@ Module Trí tuệ Nhân tạo & Thị giác Máy tính (AI & Computer Vision) ch
 
 ---
 
-## 🏗️ Kiến trúc Pipeline AI 2 giai đoạn (Two-Stage AI Pipeline)
+## 🏗️ Kiến trúc Pipeline AI 3 bước
 
 ```text
 [ Ảnh chụp từ Camera ]
@@ -27,7 +27,7 @@ Module Trí tuệ Nhân tạo & Thị giác Máy tính (AI & Computer Vision) ch
 ┌──────────────────────────────────────────────┐
 │ Giai đoạn 3: Financial Category Inference    │
 │ Model: Random Forest Classifier (ONNX Java)  │
-│ Nhiệm vụ: Dự đoán danh mục chi tiêu & score  │
+│ Nhiệm vụ: Dự đoán danh mục chi tiêu  │
 └──────────────────────┬───────────────────────┘
                        │
                        ▼
@@ -40,7 +40,7 @@ Module Trí tuệ Nhân tạo & Thị giác Máy tính (AI & Computer Vision) ch
 
 Mô hình nhận diện **18 lớp đối tượng mua sắm phổ biến**:
 
-| Nhóm danh mục | Mã danh mục (`category_id`) | Các nhãn đồ vật nhận diện (YOLO Labels) |
+| Nhóm danh mục | Mã lớp mô hình | Các nhãn đồ vật nhận diện (YOLO Labels) |
 | :--- | :---: | :--- |
 | **Ăn uống (Food & Drink)** | `1` | `bottled_water`, `bread`, `coffee_cup`, `fastfood`, `milk_tea`, `noodle`, `rice_meal`, `snack`, `soft_drink` |
 | **Di chuyển (Transport)** | `2` | `helmet`, `motorbike`, `taxi_car` |
@@ -51,9 +51,9 @@ Mô hình nhận diện **18 lớp đối tượng mua sắm phổ biến**:
 
 ---
 
-## 🔬 Kỹ thuật Kỹ thuật Đặc trưng (Feature Engineering - 27 Features)
+## 🔬 Kỹ thuật Đặc trưng (Feature Engineering - 27 Features)
 
-Từ kết quả phát hiện của YOLO, hàm `compute_features()` trong [config.py](file:///d:/Project/KHMT/DATN/ai-pipeline/config.py) chuyển đổi thành vector 27 chiều:
+Từ kết quả phát hiện của YOLO, hàm `compute_features()` trong [config.py](config.py) chuyển đổi thành vector 27 chiều:
 
 1. **18 Đặc trưng Nhị phân (`has_<label>`):** Đánh dấu có sự xuất hiện của từng loại sản phẩm trong khung hình (Giá trị `0` hoặc `1`).
 2. **5 Đặc trưng Nhóm đếm (`group_counts`):**
@@ -70,100 +70,35 @@ Từ kết quả phát hiện của YOLO, hàm `compute_features()` trong [confi
 
 ---
 
-## 📁 Cấu trúc thư mục mã nguồn
+## Từ mã mô hình đến danh mục của người dùng
 
-```text
-ai-pipeline/
-├── config.py             # Cấu hình danh mục, 18 nhãn YOLO và hàm trích xuất 27 đặc trưng
-├── train_rf.py           # Script huấn luyện Random Forest bằng Scikit-learn
-├── evaluate_rf.py        # Đánh giá mô hình: Accuracy, Precision, Recall, F1, Confusion Matrix
-├── convert_rf.py         # Chuyển đổi mô hình Random Forest sang định dạng chuẩn Microsoft ONNX
-├── convert_yolo.py       # Chuyển đổi YOLOv8 PyTorch (.pt) sang TensorFlow Lite (.tflite)
-├── run_pipeline.py       # Kịch bản chạy toàn diện (Train -> Evaluate -> Export ONNX)
-├── my_model/             # Thư mục chứa trọng số mô hình YOLO đã huấn luyện
-├── outputs/              # File xuất ra sau khi huấn luyện:
-│   ├── random_forest_model.joblib  # Mô hình Python Scikit-learn
-│   └── random_forest_model.onnx    # Mô hình ONNX sẵn sàng cho Spring Boot Backend
-└── README.md
+Backend đổi các mã 1, 2, 3, 5, 6 và 7 thành `food`, `transport`, `shopping`, `entertainment`, `health` và `other`. Sau đó backend tra danh mục theo từ khóa và người dùng. Android nhận `suggestedCategoryId` là khóa trong bảng `categories`. Ví dụ, lớp 3 vẫn có thể trả về một ID khác 3 khi dữ liệu đã thay đổi.
+
+## Huấn luyện và xuất Random Forest
+
+Chạy trong thư mục `ai-pipeline/` với Python 3.10 trở lên. Các lệnh sau đọc [dataset.csv](outputs/dataset.csv) và ghi lại các tệp mô hình trong `outputs/`. Sao lưu phiên bản cần giữ trước khi chạy.
+
+```powershell
+python -m pip install pandas scikit-learn joblib matplotlib skl2onnx
+python train_rf.py
+python evaluate_rf.py
+python convert_rf.py
 ```
 
----
+- [train_rf.py](train_rf.py) huấn luyện 200 cây và lưu `outputs/random_forest_model.joblib`.
+- [evaluate_rf.py](evaluate_rf.py) đánh giá mô hình. Đối chiếu [ma trận nhầm lẫn](outputs/confusion_matrix.png) để xem các nhóm dễ nhầm.
+- [convert_rf.py](convert_rf.py) xuất `outputs/random_forest_model.onnx`. Sao chép mô hình đã kiểm tra vào `backend/src/main/resources/` rồi build lại backend.
 
-## 🚀 Hướng dẫn Cài đặt & Khởi chạy Pipeline
+## Rà soát ảnh và xuất YOLO
 
-### 1. Cài đặt Môi trường Python
-Khuyến nghị sử dụng Python 3.10 hoặc 3.11:
+Chuẩn bị trọng số cục bộ `my_model/my_model.pt` và cài `python -m pip install ultralytics pillow openpyxl`. Chọn lệnh theo mục đích.
 
-```bash
-# Tạo môi trường ảo (tùy chọn)
-python -m venv venv
-# Kích hoạt trên Windows:
-venv\Scripts\activate
+| Lệnh | Đầu vào và kết quả |
+| --- | --- |
+| `python run_pipeline.py` | Đọc ảnh trong `dataset/images/`, chạy YOLO và Random Forest đã huấn luyện, xuất `outputs/review_dataset.xlsx` |
+| `python convert_yolo.py` | Xuất trọng số YOLO sang TFLite. Đặt tệp tương thích tại `android-app/app/src/main/assets/yolo_product.tflite` |
 
-# Cài đặt các thư viện phụ thuộc:
-pip install ultralytics scikit-learn skl2onnx onnx onnxruntime pandas numpy joblib
-```
-
-### 2. Chạy toàn bộ Pipeline với 1 lệnh duy nhất
-```bash
-cd ai-pipeline
-python run_pipeline.py
-```
-
-Lệnh này sẽ tự động thực hiện:
-1. Nạp và tiền xử lý dữ liệu đặc trưng.
-2. Huấn luyện mô hình Random Forest (`n_estimators=100`, `class_weight='balanced'`).
-3. Đánh giá độ chính xác (Accuracy đạt trên **95%**, Macro F1-score cao trên toàn bộ các lớp chi tiêu).
-4. Xuất mô hình ra định dạng chuẩn `random_forest_model.onnx`.
-
-### 3. Đưa mô hình vào triển khai (Deployment)
-- **Cho Backend Spring Boot:** Sao chép file `outputs/random_forest_model.onnx` vào:
-  ```text
-  backend/src/main/resources/random_forest_model.onnx
-  ```
-- **Cho Android Mobile App:** Sao chép file TFLite của YOLO vào thư mục assets của app:
-  ```text
-  android-app/app/src/main/assets/yolo_product.tflite
-  ```
-
----
-
-## 📊 Đánh giá Hiệu năng Mô hình
-
-- **Thời gian suy luận (Inference Latency):**
-  - YOLO On-Device (TFLite): ~35-50ms / frame trên điện thoại Android tầm trung.
-  - Random Forest (ONNX Java): **< 2ms** cho một lần phân loại trên Spring Boot Backend.
-- **Tính ổn định:** Tích hợp cơ chế Fallback tự động sang Rule-based Engine nếu dữ liệu đầu vào có độ tin cậy thấp hoặc môi trường không tải được native runtime.
-
----
-
-## 🤖 Pipeline AI Quét Hóa đơn (OCR + Gemini)
-
-Ngoài pipeline YOLO + Random Forest, hệ thống còn tích hợp pipeline quét hóa đơn xử lý hoàn toàn trong Backend:
-
-```text
-[ Ảnh chụp Hóa đơn (Android) ]
-         │
-         ▼
-[ Google ML Kit OCR (Offline trên thiết bị) ]
-  Trích xuất toàn bộ text thô dạng khối
-         │
-         │ Gửi rawText lên Backend
-         ▼
-[ GeminiService.java (Spring Boot Backend) ]
-  Gửi prompt + JSON Schema đến Gemini 2.5 Flash API
-         │
-         ▼
-[ Phản hồi JSON có cấu trúc ]
-  { "merchant": "Highlands Coffee", "amount": 89000, "date": "2026-10-04" }
-         │
-         ▼
-[ Điền tự động vào Form Giao dịch trên Android ]
-```
-
-Xem chi tiết tại: [backend/src/main/java/.../service/ai/GeminiService.java](file:///d:/Project/KHMT/DATN/backend/src/main/java/com/example/financebackend/service/ai/GeminiService.java)
-
----
+Giữ thứ tự nhãn đồng nhất với [config.py](config.py). Luồng hóa đơn dùng ML Kit, Gemini và bộ phân tích dự phòng riêng, xem [backend](../backend/README.md).
 
 ## 👨‍🎓 Thông tin Đề tài Đồ án Tốt nghiệp
 - **Đề tài:** Xây dựng ứng dụng quản lý tài chính cá nhân thông minh tích hợp Trí tuệ Nhân tạo và Thị giác Máy tính trên nền tảng Android

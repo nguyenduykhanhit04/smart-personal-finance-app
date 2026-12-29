@@ -4,7 +4,9 @@
 **Sinh viên thực hiện:** Nguyễn Duy Khánh - Mã SV: 2255010114 - Lớp: 22CN4  
 **Giảng viên hướng dẫn:** TS. Nguyễn Mạnh Thắng  
 **Khoa:** Công nghệ Thông tin - Trường Đại học Kiến trúc Hà Nội  
-**Ngày cập nhật:** Tháng 11/2026 (Phiên bản v1.2 - Chuẩn hóa theo mã nguồn thực tế)
+**Đối chiếu mã nguồn ngày 29/12/2026** · [Cấu trúc bảng](../../database/schema.sql) · [API hiện hành](../../backend/README.md)
+
+Phần tóm tắt dưới đây phản ánh mã nguồn hiện tại. Các bản thiết kế đi kèm giữ nguyên nội dung tại thời điểm biên soạn.
 
 ---
 
@@ -35,11 +37,12 @@ Thư mục này được tổ chức thành từng file riêng biệt theo đún
    - `budgets`: Thiết lập hạn mức ngân sách tháng và theo dõi chi tiêu.
    - `recurring_transactions`: Quản lý giao dịch tự động lặp lại theo chu kỳ.
    - `transaction_images`: Hình ảnh hóa đơn và kết quả OCR thô.
-   - `ai_scan_logs`: Nhật ký bóc tách hóa đơn, kết quả phân loại Random Forest.
-   - `ai_product_logs`: Nhật ký nhận diện vật phẩm thời gian thực YOLOv8n.
+   - `ai_scan_logs`: Văn bản OCR, dữ liệu hóa đơn, danh mục gợi ý và danh mục đã xác nhận.
+   - `ai_product_logs`: Kết quả YOLO, ID danh mục sau khi tra theo từ khóa của Random Forest và liên kết giao dịch.
 3. **Mô hình Trí tuệ Nhân tạo & Thị giác máy tính:**
    - **Google ML Kit Text Recognition:** OCR on-device trích xuất chữ thô từ ảnh hóa đơn.
-   - **Vietnamese Invoice Regex Engine:** Bóc tách tổng tiền, ngày, cửa hàng bằng biểu thức chính quy.
-   - **Google Gemini 2.5 Flash API:** Cơ chế dự phòng (Fallback) khi Regex không tìm thấy trường dữ liệu.
-   - **Mô hình YOLOv8n TFLite:** Nhận diện thời gian thực 18 lớp vật phẩm tài chính trên CameraX.
-   - **Mô hình Random Forest (200 trees):** Chạy qua ONNX Runtime Java với 27 vector đặc trưng phân loại tự động danh mục chi tiêu.
+   - **Gemini** phân tích văn bản OCR để lấy số tiền, ngày, cửa hàng và từ khóa danh mục.
+   - **ReceiptParser** trên backend dùng biểu thức chính quy khi Gemini phát sinh lỗi.
+
+   - **Mô hình YOLOv8 TFLite:** Nhận diện thời gian thực 18 lớp vật phẩm tài chính trên CameraX.
+   - **Mô hình Random Forest (200 trees):** Chạy qua ONNX Runtime Java với một vector 27 chiều để phân loại tự động danh mục chi tiêu.

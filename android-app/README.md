@@ -27,7 +27,7 @@
   - Google Play Services Auth.
 - **Trí tuệ Nhân tạo Trên Thiết bị (On-Device AI):**
   - CameraX (Điều khiển camera mượt mà, phân tích khung hình thời gian thực).
-  - Google ML Kit Text Recognition (OCR offline trên thiết bị, kết hợp **Google Gemini 2.5 Flash** phân tích JSON trên Backend).
+  - Google ML Kit Text Recognition (OCR offline trên thiết bị, kết hợp **Google Gemini** phân tích JSON trên Backend).
   - TensorFlow Lite (TFLite) & Ultralytics YOLOv8 (Nhận diện đồ vật/sản phẩm trực tiếp qua camera).
 
 ---
@@ -98,7 +98,7 @@ android-app/
 ### 4. Quét Hóa đơn Thông minh (OCR + Gemini AI)
 - Mở camera chụp hóa đơn hoặc phiếu thu/chi.
 - Google ML Kit phân tích tức thì các khối văn bản (offline), gửi text thô lên Backend.
-- **Google Gemini 2.5 Flash LLM** phân tích ngữ cảnh và bóc tách chính xác:
+- **Google Gemini LLM** phân tích văn bản qua `POST /api/ai-scan/classify`. Khi Gemini lỗi, backend dùng `ReceiptParser` để bóc tách:
   - **Tổng tiền thanh toán**.
   - **Ngày phát sinh hóa đơn**.
   - **Tên cửa hàng / đơn vị cung cấp**.
@@ -108,7 +108,8 @@ android-app/
 ### 5. Nhận diện Sản phẩm Mua sắm (YOLO AI Camera)
 - Chĩa camera vào đồ vật, đồ ăn, nước uống (cốc cà phê, trà sữa, bánh mì, đồ điện tử, quần áo, mũ bảo hiểm...).
 - Mô hình YOLOv8 On-Device vẽ khung nhận diện màu sắc theo thời gian thực (Bounding Box).
-- Khi người dùng chụp, thông tin vật thể được gửi lên Server để mô hình Random Forest gợi ý ngay danh mục chi tiêu chuẩn xác nhất.
+- Khi người dùng chụp, thông tin vật thể được gửi lên Server để mô hình Random Forest gợi ý danh mục qua `POST /api/ai-product/classify`.
+- Nếu thiếu `suggestedCategoryId` hoặc mất kết nối, `ScanProductActivity` chuyển giá trị 0 sang biểu mẫu thay vì gán cố định ID 7. Kiểm tra danh mục trước khi lưu.
 
 ### 6. Quản lý Ngân sách & Cảnh báo Chi tiêu
 - Đặt hạn mức chi tiêu cho từng danh mục trong tháng (Ăn uống: 3.000.000đ, Mua sắm: 1.500.000đ...).
@@ -123,15 +124,14 @@ android-app/
 - Thiết lập các giao dịch lặp lại theo chu kỳ: Ngày, Tuần, Tháng, Năm (tiền nhà, hóa đơn điện nước...).
 - Hỗ trợ endpoint đặc biệt `POST /api/recurring-transactions/trigger` gửi yêu cầu tới Backend để quét và phát sinh giao dịch định kỳ tức thì, hỗ trợ demo trực quan trước hội đồng chấm thi mà không phải chờ sang ngày hôm sau.
 
-### 9. Tinh giản Dung lượng APK & Tối ưu Luồng Lưu Giao dịch
-- **Lean APK Footprint:** Loại bỏ hoàn toàn Facebook SDK thừa, giúp giảm ~3–5 MB dung lượng file APK cài đặt và tối ưu thời gian khởi động ứng dụng.
-- **Xác thực tập trung an toàn:** Chuẩn hóa đăng nhập qua Google Sign-In 1 chạm và Email/Password của Firebase Authentication.
-- **Direct Commit (Lưu trực tiếp):** Lược bỏ các request mạng âm thầm gửi log phản hồi sau nhận diện AI (`submitScanFeedback`, `submitProductFeedback`), chuyển sang cơ chế lưu 1-step tức thì, tiết kiệm dữ liệu di động và pin thiết bị.
-- **Dọn dẹp giao diện Cá nhân (Profile):** Loại bỏ hoàn toàn hiển thị phiên bản tĩnh và các View ẩn không dùng trong layout XML.
+## Cài đặt và khởi chạy
 
----
+Chuẩn bị hai tệp cục bộ sau khi clone
 
-## 🚀 Hướng dẫn Cài đặt & Khởi chạy
+- `app/google-services.json` từ ứng dụng Firebase có package `com.example.personalfinance`. Dùng cùng dự án Firebase với [backend](../backend/README.md).
+- `app/src/main/assets/yolo_product.tflite` cho camera sản phẩm. Xem [cách xuất TFLite](../ai-pipeline/README.md).
+
+Từ thư mục gốc, chạy `docker compose --profile full up -d --build` nếu dùng cả API và MySQL trong Docker. Với USB, địa chỉ API sau khi chạy `adb reverse` là `127.0.0.1:8080`.
 
 ### 1. Mở dự án trong Android Studio
 1. Khởi động **Android Studio** (bản Iguana / Jellyfish / Koala / Ladybug / Meerkat trở lên).
@@ -144,7 +144,7 @@ android-app/
 - Mặc định ứng dụng đã được cấu hình trỏ tới `http://10.0.2.2:8080/`.
 - `10.0.2.2` là địa chỉ chuẩn của Android Emulator để tự động chuyển tiếp về máy tính host đang chạy Backend Docker.
 - **Bạn chỉ cần bấm nút Run (▶️) là app kết nối được ngay!**
-- ⚠️ **Lưu ý về kích thước trang bộ nhớ (Page Size):** Khi tạo AVD, nên chọn các bản System Image chuẩn (Android 14 API 34 hoặc Android 15/16 với kiến trúc bộ nhớ chuẩn 4KB, tránh các bản `ps16k` thử nghiệm) để thư viện C++ native `libtensorflowlite_jni.so` của YOLO TFLite nạp thành công 100%.
+- ⚠️ **Lưu ý về kích thước trang bộ nhớ (Page Size):** Khi tạo AVD, nên chọn các bản System Image chuẩn (Android 14 API 34 hoặc Android 15/16 với kiến trúc bộ nhớ chuẩn 4KB, tránh các bản `ps16k` thử nghiệm) để thư viện C++ native `libtensorflowlite_jni.so` của YOLO TFLite hoạt động ổn định.
 
 #### Chạy trên Điện thoại thật:
 - **Cách 1 (Cùng mạng Wi-Fi):** Mở app trên điện thoại -> Tại màn hình Login, **nhấn giữ vào Logo app 2 giây** -> Nhập địa chỉ IP Wi-Fi của máy tính (ví dụ: `192.168.1.125:8080`) -> Bấm **Lưu**.

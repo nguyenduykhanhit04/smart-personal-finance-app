@@ -5,7 +5,14 @@
 **Giảng viên hướng dẫn:** TS. Nguyễn Mạnh Thắng  
 **Khoa:** Công nghệ Thông tin - Trường Đại học Kiến trúc Hà Nội  
 **Hệ thống:** Personal Finance App (`personal_finance_app`)  
-**Mục tiêu tài liệu:** Cung cấp tài liệu phân tích kỹ thuật chuẩn mực, truy vết chính xác 100% về source code thật, phục vụ việc phát triển, bảo trì, viết test case và hội đồng bảo vệ đồ án tốt nghiệp.
+**Phạm vi** gồm 16 đặc tả F01–F16. Khi số dòng thay đổi, tra lại theo tên lớp và phương thức.
+
+## Đối chiếu với mã nguồn hiện hành
+
+- **F08–F12**. Xem [36 API](../../backend/README.md) để tra đường dẫn upload, bộ lọc ngân sách và báo cáo. F11 chạy lúc 00:05 giờ Việt Nam.
+- **F13–F14**. ML Kit đọc chữ trên Android. Backend gọi Gemini trước, dùng `ReceiptParser` khi có lỗi.
+- **F15–F16**. [Pipeline sản phẩm](../../ai-pipeline/README.md) trả mã lớp. Backend tra danh mục theo từ khóa và người dùng trước khi ghi [nhật ký sản phẩm](../../database/README.md).
+- **Triển khai**. Xem [hướng dẫn chạy](../../README.md) để chọn MySQL riêng hoặc profile `full`.
 
 ---
 
@@ -16,7 +23,7 @@ mds/
 ├── README.md                  # Mục lục + cách đọc tài liệu
 ├── _progress.md               # Bảng theo dõi tiến độ viết tài liệu
 ├── 00-overview.md             # Kiến trúc tổng thể, Actor, danh sách chức năng, sơ đồ module
-├── 01-database/               # NGUỒN SỰ THẬT DUY NHẤT (Single Source of Truth) CHO DATABASE
+├── 01-database/               # Đối chiếu với database/schema.sql
 │   ├── erd.md                 # Sơ đồ ERD toàn hệ thống (Mermaid erDiagram 9 bảng)
 │   ├── tables.md              # Từ điển dữ liệu chi tiết 9 bảng: cột, kiểu, khóa, index, ràng buộc
 │   └── enums-constants.md     # Danh mục trạng thái, Enum, Seed data và hằng số
@@ -55,6 +62,6 @@ mds/
 2. **Dành cho Developer mới vào dự án:**
    - Bắt đầu từ [00-overview.md](00-overview.md), sau đó xem cấu trúc bảng tại [01-database/tables.md](01-database/tables.md).
    - Đọc các cơ chế xuyên suốt tại [03-cross-cutting/](03-cross-cutting/).
-   - Khi tiếp nhận tính năng cụ thể, đọc file tương ứng trong [02-features/](02-features/). Mọi phương thức, lớp và controller đều có trích dẫn `file:dòng` chính xác.
+   - Khi tiếp nhận tính năng cụ thể, đọc file tương ứng trong [02-features/](02-features/).
 3. **Dành cho QA / Tester viết Test Case:**
    - Đọc trực tiếp **Mục 2 (Use case)**, **Mục 8 (Business rules)**, **Mục 10 (Xử lý lỗi)**, **Mục 12 (Edge cases)** và **Mục 13 (Gợi ý test case)** trong từng file chức năng tại [02-features/](02-features/).

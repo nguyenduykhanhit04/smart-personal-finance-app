@@ -139,7 +139,7 @@ Lên lịch tự động ghi nhận các khoản thu/chi theo chu kỳ (Tiền t
 | `repeat_interval`| `INT` | `DEFAULT 1` | Bước nhảy chu kỳ (VD: Mỗi 1 tháng, Mỗi 2 tuần) |
 | `start_date` | `DATE` | `NOT NULL` | Ngày bắt đầu hiệu lực |
 | `end_date` | `DATE` | `NULL` | Ngày kết thúc hiệu lực |
-| `next_run_date` | `DATE` | `NOT NULL` | Ngày chạy tiếp theo (quét bởi Cronjob 00:00) |
+| `next_run_date` | `DATE` | `NOT NULL` | Ngày chạy tiếp theo (quét bởi lịch 00:05 giờ Việt Nam) |
 | `note` | `TEXT` | `NULL` | Ghi chú |
 | `is_active` | `BOOLEAN` | `DEFAULT TRUE` | Trạng thái kích hoạt |
 | `created_at` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Thời điểm tạo |
@@ -174,7 +174,7 @@ Lưu trữ lịch sử OCR và bóc tách thực thể từ hóa đơn thanh to�
 | `created_at` | `DATETIME` | `DEFAULT CURRENT_TIMESTAMP` | Thời điểm quét |
 
 ### 9. Bảng `ai_product_logs` (Nhật ký Camera AI & Random Forest)
-Lưu trữ lịch sử nhận diện vật thể mua sắm và phân loại danh mục On-Device / ONNX.
+Android nhận diện vật thể bằng YOLO. Backend chạy Random Forest ONNX, đổi mã lớp thành từ khóa rồi tra danh mục của người dùng. `suggested_category_id` lưu khóa thực tế của `categories`. Phản hồi sản phẩm liên kết nhật ký với giao dịch qua `transaction_id`.
 | Cột | Kiểu dữ liệu | Ràng buộc | Diễn giải |
 | :--- | :--- | :--- | :--- |
 | `ai_product_log_id` | `INT` | `PK`, `AUTO_INCREMENT` | Mã nhật ký Camera AI |
@@ -209,6 +209,8 @@ Khi hệ thống khởi chạy lần đầu, 11 danh mục mặc định đượ
 ## 🔌 Hướng dẫn kết nối cơ sở dữ liệu
 
 ### 1. Kết nối qua Docker Compose (Mặc định của dự án)
+Từ thư mục gốc, chạy `docker compose up -d db` cho MySQL hoặc `docker compose --profile full up -d --build` cho cả API. Khi volume `mysql_data` còn trống, MySQL chạy [schema.sql](schema.sql) rồi [seed_data.sql](seed_data.sql). Khởi động lại với volume đã có dữ liệu sẽ không chạy lại hai tệp này. Chạy lại seed thủ công có thể tạo danh mục trùng.
+
 Database chạy trong container `finance_db`, tự động ánh xạ cổng `3306`:
 ```yaml
 Host: localhost (hoặc 127.0.0.1)

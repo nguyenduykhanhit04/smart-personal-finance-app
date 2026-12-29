@@ -1,5 +1,7 @@
 # 🎯 HƯỚNG DẪN BÁO CÁO KIỂM TRA TIẾN ĐỘ ĐỒ ÁN TỐT NGHIỆP LẦN 1
 
+> **Hồ sơ ngày 21/11/2026.** Tỷ lệ hoàn thành và số kiểm thử bên dưới thuộc lần báo cáo này. Khi chạy lại demo, xem [hướng dẫn hiện hành](../../README.md) và [cấu hình backend](../../backend/README.md). Compose mặc định chỉ chạy MySQL.
+
 ### KHOA CÔNG NGHỆ THÔNG TIN — TRƯỜNG ĐẠI HỌC KIẾN TRÚC HÀ NỘI
 >
 > **Đề tài:** Xây dựng ứng dụng quản lý tài chính cá nhân trên nền tảng Android tích hợp nhận diện và phân loại chi tiêu bằng Trí tuệ Nhân tạo  
@@ -17,11 +19,11 @@ Toàn bộ các tài liệu đã được biên soạn và hiệu chỉnh theo c
 
 | Tên tệp tin | Định dạng | Mục đích sử dụng trong buổi kiểm tra |
 | :--- | :---: | :--- |
-| [01_BANG_THEO_DOI_THUC_HIEN_DATN.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/01_BANG_THEO_DOI_THUC_HIEN_DATN.docx) | Word | **BẮT BUỘC IN RA GIẤY:** Bảng theo dõi tiến độ thực hiện ĐATN 7 tuần (05/10 – 21/11/2026), có nhận xét và chữ ký xác nhận của GVHD TS. Nguyễn Mạnh Thắng. Đánh giá: Vượt tiến độ dự kiến, hoàn thành 60%–65% khối lượng. |
-| [02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx) | Word | **NỘI DUNG TRÌNH BÀY (KHÔNG CẦN SLIDE):** Kịch bản phát biểu 5–7 phút trước Tiểu ban, tự tin, nhấn mạnh việc hoàn thành sớm nghiệp vụ cốt lõi và khởi động sớm phân hệ AI. |
-| [03_BAO_CAO_TIEN_DO_DATN_LAN_1.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/03_BAO_CAO_TIEN_DO_DATN_LAN_1.docx) | Word | **BÁO CÁO TIẾN ĐỘ TOÀN VĂN:** Bản báo cáo khoa học có trang bìa chuẩn, bảng đối chiếu tiến độ cam kết vs thực tế, và chèn sẵn hình ảnh minh chứng. |
-| [04_KICH_BAN_DEMO_VA_MINH_CHUNG_SAN_PHAM.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/04_KICH_BAN_DEMO_VA_MINH_CHUNG_SAN_PHAM.docx) | Word | **HƯỚNG DẪN DEMO & CẨM NANG PHẢN BIỆN:** Checklist máy tính, kịch bản demo 3 phút thực tế + 10 câu hỏi phản biện thường gặp và câu trả lời chuẩn. |
-| [05_BANG_KE_HOACH_DU_KIEN_DATN.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/05_BANG_KE_HOACH_DU_KIEN_DATN.docx) | Word | **BẢN KẾ HOẠCH DỰ KIẾN 15 TUẦN ĐÃ NỘP TẠI KHOA:** Lưu sẵn để mở đối chiếu nếu thầy cô yêu cầu xem lại. |
+| [01_BANG_THEO_DOI_THUC_HIEN_DATN.docx](01_BANG_THEO_DOI_THUC_HIEN_DATN.docx) | Word | **BẮT BUỘC IN RA GIẤY:** Bảng theo dõi tiến độ thực hiện ĐATN 7 tuần (05/10 – 21/11/2026), có nhận xét và chữ ký xác nhận của GVHD TS. Nguyễn Mạnh Thắng. Đánh giá: Vượt tiến độ dự kiến, hoàn thành 60%–65% khối lượng. |
+| [02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx](02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx) | Word | **NỘI DUNG TRÌNH BÀY (KHÔNG CẦN SLIDE):** Kịch bản phát biểu 5–7 phút trước Tiểu ban, tự tin, nhấn mạnh việc hoàn thành sớm nghiệp vụ cốt lõi và khởi động sớm phân hệ AI. |
+| [03_BAO_CAO_TIEN_DO_DATN_LAN_1.docx](03_BAO_CAO_TIEN_DO_DATN_LAN_1.docx) | Word | **BÁO CÁO TIẾN ĐỘ TOÀN VĂN:** Bản báo cáo khoa học có trang bìa chuẩn, bảng đối chiếu tiến độ cam kết vs thực tế, và chèn sẵn hình ảnh minh chứng. |
+| [04_KICH_BAN_DEMO_VA_MINH_CHUNG_SAN_PHAM.docx](04_KICH_BAN_DEMO_VA_MINH_CHUNG_SAN_PHAM.docx) | Word | **HƯỚNG DẪN DEMO & CẨM NANG PHẢN BIỆN:** Checklist máy tính, kịch bản demo 3 phút thực tế + 10 câu hỏi phản biện thường gặp và câu trả lời chuẩn. |
+| [05_BANG_KE_HOACH_DU_KIEN_DATN.docx](05_BANG_KE_HOACH_DU_KIEN_DATN.docx) | Word | **BẢN KẾ HOẠCH DỰ KIẾN 15 TUẦN ĐÃ NỘP TẠI KHOA:** Lưu sẵn để mở đối chiếu nếu thầy cô yêu cầu xem lại. |
 | `minh_chung_hinh_anh/` | Thư mục ảnh | Chứa 13 ảnh chụp màn hình app Android, đồ thị huấn luyện YOLOv8, ma trận Random Forest. |
 
 ---
@@ -50,9 +52,9 @@ Việc báo cáo vượt tiến độ ở mức vừa phải (~60% – 65%) là 
 
 ### 📌 Việc 1: Giấy tờ hồ sơ (Làm trước thứ Sáu, 20/11)
 
-- [ ] Mở file [01_BANG_THEO_DOI_THUC_HIEN_DATN.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/01_BANG_THEO_DOI_THUC_HIEN_DATN.docx), in ra 01 bản giấy A4.
+- [ ] Mở file [01_BANG_THEO_DOI_THUC_HIEN_DATN.docx](01_BANG_THEO_DOI_THUC_HIEN_DATN.docx), in ra 01 bản giấy A4.
 - [ ] Gặp thầy **TS. Nguyễn Mạnh Thắng** để xin chữ ký xác nhận của GVHD vào bảng theo dõi tiến độ.
-- [ ] In 01 bản [02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx](file:///d:/Project/KHMT/DATN/HO_SO_BAO_CAO_TIEN_DO_LAN_1/02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx) để cầm trên tay khi đứng báo cáo.
+- [ ] In 01 bản [02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx](02_NOI_DUNG_TRINH_BAY_TIEN_DO_LAN_1.docx) để cầm trên tay khi đứng báo cáo.
 
 ### 📌 Việc 2: Chuẩn bị máy tính cá nhân
 
@@ -61,8 +63,8 @@ Việc báo cáo vượt tiến độ ở mức vừa phải (~60% – 65%) là 
 
   ```bash
   cd D:\Project\KHMT\DATN
-  docker compose up -d
-  docker compose ps
+  docker compose --profile full up -d --build
+  docker compose --profile full ps
   ```
 
 - [ ] Nếu dùng điện thoại thật: Cắm cáp USB (bật USB Debugging) và chạy lệnh:

@@ -12,13 +12,13 @@
 - 📸 **Nhận diện sản phẩm bằng Camera AI:** 
   - Mô hình **YOLOv8** phát hiện 18 nhóm mặt hàng/sản phẩm trực tiếp qua camera với khung nhận diện (Bounding Box) thời gian thực.
   - Mô hình **Random Forest** (triển khai qua Microsoft ONNX Runtime Java) phân tích 27 đặc trưng đa chiều để gợi ý chuẩn xác danh mục chi tiêu.
-  - Người dùng có thể gửi phản hồi về kết quả quét hóa đơn và phân loại sản phẩm để lưu nhận xét gắn với lịch sử AI.
+  - Backend tra danh mục theo từ khóa trong danh sách của người dùng. Nếu thiếu gợi ý, hãy kiểm tra danh mục ở màn hình thêm giao dịch trước khi lưu.
 - 🎯 **Quản lý ngân sách & Cảnh báo vượt hạn mức:** Thiết lập hạn mức chi tiêu theo danh mục/tháng. Thanh tiến độ trực quan tự động đổi màu cảnh báo khi tiệm cận hoặc vượt quá ngân sách.
-- 🔄 **Giao dịch định kỳ (Recurring Transactions):** Tự động lên lịch và ghi nhận các khoản chi cố định (tiền thuê nhà, hóa đơn điện nước, dịch vụ định kỳ) qua Cronjob 00:00 hàng ngày, kèm tiện ích kích hoạt tức thì (`POST /api/recurring-transactions/trigger`) hỗ trợ kiểm thử và demo nhanh.
+- 🔄 **Giao dịch định kỳ (Recurring Transactions):** Tự động lên lịch và ghi nhận các khoản chi cố định (tiền thuê nhà, hóa đơn điện nước, dịch vụ định kỳ) qua lịch 00:05 giờ Việt Nam hàng ngày, kèm tiện ích kích hoạt tức thì (`POST /api/recurring-transactions/trigger`) hỗ trợ kiểm thử và demo nhanh.
 - 📈 **Báo cáo & Phân tích trực quan:** Biểu đồ cơ cấu chi tiêu (PieChart) và xu hướng tài chính (BarChart) đa góc nhìn (theo tháng, theo năm) với MPAndroidChart.
 - 🎨 **Giao diện Obsidian Dark Theme cao cấp:** Thiết kế tối màu hiện đại, tối ưu trải nghiệm người dùng và tiết kiệm pin OLED.
 - 🔐 **Bảo mật & Đăng nhập chuẩn hóa:** Xác thực qua Firebase Authentication (Email/Mật khẩu và Google Sign-In 1 chạm).
-- ⚡ **Tối ưu hóa hiệu năng & Dung lượng Lean APK:** Áp dụng Kotlin Coroutines (`lifecycleScope`), tinh giản luồng lưu giao dịch trực tiếp 1-step, loại bỏ các SDK thừa (Facebook SDK) giúp giảm 3–5MB dung lượng file APK, khởi động nhanh và tiết kiệm băng thông mạng.
+- 🖼️ **Hình ảnh:** Tải ảnh đại diện và đính kèm ảnh chứng từ cho giao dịch.
 
 ---
 
@@ -40,13 +40,13 @@
 └───────────────────────────────────────┬──────────────────────────────────────┘
                                         │
                                         │ RESTful API (JSON / Multipart Upload)
-                                        │ Header: Bearer <Firebase_ID_Token>
+                                        │ Authorization: Bearer <Firebase_ID_Token>
                                         ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                     BACKEND API (Spring Boot 3 - Java 21)                    │
 │  ├── Spring Security + FirebaseAuthFilter: Xác thực Token tập trung          │
-│  ├── Controller Layer: 11 REST Controllers chuẩn hóa ApiResponse<T>          │
-│  ├── Test Suite: JUnit 5 + Mockito (xem backend/src/test)                    │
+│  ├── Controller Layer: 11 controller, 36 API chuẩn hóa ApiResponse<T>          │
+│  ├── JUnit 5 + Mockito: 90/90 kiểm thử đạt ngày 29/12/2026                  │
 │  ├── Bean Validation: Kiểm soát chặt chẽ dữ liệu đầu vào (@Valid)            │
 │  ├── Service Layer: Xử lý toàn bộ logic nghiệp vụ tài chính                  │
 │  ├── GeminiService: Tích hợp Gemini để bóc tách dữ liệu hóa đơn              │
@@ -70,29 +70,21 @@
 
 ## 📁 Cấu trúc Thư mục & Tài liệu Chi tiết
 
-Mỗi thành phần trong dự án đều được tài liệu hóa chi tiết trong thư mục riêng:
-
-```text
-smart-personal-finance-app/
-├── android-app/            # [XEM CHI TIẾT](android-app/README.md) - Ứng dụng Android (Kotlin)
-├── backend/                # [XEM CHI TIẾT](backend/README.md) - REST API Spring Boot 3 & ONNX Runtime
-├── database/               # [XEM CHI TIẾT](database/README.md) - Thiết kế CSDL MySQL 8 & Seed Data
-├── ai-pipeline/            # [XEM CHI TIẾT](ai-pipeline/README.md) - Pipeline huấn luyện YOLOv8 & Random Forest
-├── documents/mds/          # [XEM CHI TIẾT](documents/mds/README.md) - Đặc tả 16 chức năng, CSDL và ma trận truy vết
-├── documents/              # Báo cáo, hướng dẫn và hồ sơ thiết kế đồ án (.md, .docx, .pdf)
-│   ├── HO_SO_THIET_KE_HE_THONG/
-│   ├── HO_SO_TAI_LIEU_DO_AN_TOT_NGHIEP/
-│   └── Báo cáo chuẩn/
-├── INTEGRATIONS.md         # [XEM CHI TIẾT](INTEGRATIONS.md) - Tổng hợp 10 điểm tích hợp công nghệ đặc biệt
-├── docker-compose.yml      # Cấu hình khởi chạy toàn bộ hệ thống bằng Docker
-└── README.md               # Tài liệu tổng quan dự án
-```
-
----
+| Tài liệu | Nội dung |
+| --- | --- |
+| [Android](android-app/README.md) | Cấu hình Firebase, camera và kết nối máy chủ |
+| [Backend](backend/README.md) | 36 API, cấu hình Gemini và [kết quả kiểm thử](backend/README.md#kiểm-thử-backend) |
+| [MySQL](database/README.md) | 9 bảng, 8 chỉ mục khai báo riêng và 11 danh mục mặc định |
+| [AI](ai-pipeline/README.md) | Huấn luyện Random Forest, xuất mô hình và rà soát ảnh |
+| [Đặc tả](documents/mds/README.md) | 16 chức năng và ma trận truy vết |
+| [Thiết kế](documents/HO_SO_THIET_KE_HE_THONG/README_HO_SO_THIET_KE.md) | BFC, Use Case, DFD và ERD |
+| [Tích hợp](INTEGRATIONS.md) | Các thành phần kết nối Android, backend và dịch vụ ngoài |
 
 ## ⚡ Hướng dẫn Khởi chạy Nhanh (Quick Start)
 
 ### 1. Khởi chạy Backend & Database bằng Docker (Khuyên dùng)
+Trước khi build, chuẩn bị [cấu hình backend](backend/README.md) cho Firebase và Gemini. Chạy lệnh từ thư mục chứa [docker-compose.yml](docker-compose.yml).
+
 Docker Compose mặc định khởi động MySQL. Để chạy cả backend, bật profile `full`:
 
 ```bash
@@ -101,32 +93,28 @@ docker compose --profile full up -d --build
 
 Kiểm tra trạng thái các container:
 ```bash
-docker compose ps
+docker compose --profile full ps
 ```
 - **Database MySQL (`finance_db`):** Lắng nghe tại cổng `3306`.
 - **Backend API (`finance_backend`):** Lắng nghe tại cổng `8080`.
 
-> **Kiểm tra nhanh API:**
-> ```bash
-> curl -X POST http://localhost:8080/api/auth/firebase-login -H "Content-Type: application/json" -d "{}"
-> ```
-
----
+Kiểm tra quá trình khởi động bằng `docker compose --profile full logs --tail 80 backend`. Nếu chạy Spring Boot bằng Maven, chỉ cần khởi động MySQL bằng `docker compose up -d db`.
 
 ### 2. Khởi chạy Ứng dụng Android trên Android Studio
 1. Mở **Android Studio**, chọn **Open** và trỏ đến thư mục:
    ```text
    android-app
    ```
-2. Chờ Android Studio sync Gradle (dự án đã được cấu hình sẵn).
+2. Chuẩn bị `app/google-services.json` và `app/src/main/assets/yolo_product.tflite` theo [hướng dẫn Android](android-app/README.md), sau đó đồng bộ Gradle.
 3. Khởi chạy ứng dụng:
    - **Trên Máy ảo (Android Emulator):** Ứng dụng đã được cấu hình mặc định trỏ về `http://10.0.2.2:8080/` (cầu nối trực tiếp vào Docker Backend). Bạn chỉ cần bấm nút **Run ▶️** là app chạy và kết nối được ngay. *(Khuyến nghị tạo AVD với System Image 4KB page size chuẩn như API 34 hoặc 36.1 để thư viện C++ native TFLite hoạt động tối ưu).*
    - **Trên Điện thoại thật:**
-     - *Dùng Wi-Fi:* Mở app, tại màn hình Đăng nhập **nhấn giữ vào Logo app 2 giây** -> nhập IP máy tính của bạn (VD: `192.168.1.125:8080`) -> bấm **Lưu**.
+     - *Dùng Wi-Fi:* Mở app, tại màn hình Đăng nhập **nhấn giữ vào Logo app** -> nhập IP máy tính của bạn (VD: `192.168.1.125:8080`) -> bấm **Lưu**.
      - *Dùng cáp USB:* Cắm cáp USB (bật USB Debugging) và chạy lệnh:
        ```bash
        adb reverse tcp:8080 tcp:8080
        ```
+       Dùng địa chỉ `127.0.0.1:8080` trên điện thoại.
 
 ---
 
