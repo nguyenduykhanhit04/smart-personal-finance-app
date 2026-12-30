@@ -28,7 +28,7 @@
 6. [Đóng gói mô hình ONNX & Triển khai vào Spring Boot Backend](#6-đóng-gói-mô-hình-onnx--triển-khai-vào-spring-boot-backend)
    - [6.1 Chuyển đổi mô hình Scikit-learn sang Microsoft ONNX](#61-chuyển-đổi-mô-hình-scikit-learn-sang-microsoft-onnx)
    - [6.2 Tích hợp và suy luận thời gian thực qua ONNX Runtime Java (< 2ms)](#62-tích-hợp-và-suy-luận-thời-gian-thực-qua-onnx-runtime-java--2ms)
-7. [Module Quét hóa đơn: Kết hợp ML Kit OCR & Gemini 2.5 Flash](#7-module-quét-hóa-đơn-kết-hợp-ml-kit-ocr--gemini-25-flash)
+7. [Module Quét hóa đơn: Kết hợp ML Kit OCR & Gemini 3.5 Flash-Lite](#7-module-quét-hóa-đơn-kết-hợp-ml-kit-ocr--gemini-25-flash)
    - [7.1 Cơ chế trích xuất văn bản thô On-Device OCR](#71-cơ-chế-trích-xuất-văn-bản-thô-on-device-ocr)
    - [7.2 Kỹ thuật Prompt Engineering & JSON Schema cho Gemini](#72-kỹ-thuật-prompt-engineering--json-schema-cho-gemini)
    - [7.3 Cơ chế Fallback Heuristic Regex tự phục hồi khi mất mạng](#73-cơ-chế-fallback-heuristic-regex-tự-phục-hồi-khi-mất-mạng)
@@ -303,14 +303,14 @@ RandomForestClassifier(
 
 ---
 
-## 7. MODULE QUÉT HÓA ĐƠN: KẾT HỢP ML KIT OCR & GEMINI 2.5 FLASH
+## 7. MODULE QUÉT HÓA ĐƠN: KẾT HỢP ML KIT OCR & Gemini 3.5 Flash-Lite
 
 ### 7.1 Cơ chế trích xuất văn bản thô On-Device OCR
 * Trên Android, thư viện **Google ML Kit Text Recognition** chạy hoàn toàn Offline trên máy.
 * Khi người dùng chụp hóa đơn, ML Kit nhận diện các khối văn bản (Text Blocks) và dòng chữ (Lines) trong vòng **200 – 300ms**, ghép lại thành một chuỗi văn bản thô (`rawOcrText`).
 
 ### 7.2 Kỹ thuật Prompt Engineering & JSON Schema cho Gemini
-Chuỗi `rawOcrText` được gửi lên Backend Spring Boot. Tại `GeminiService.java`, hệ thống xây dựng câu lệnh chỉ dẫn nghiêm ngặt (System Prompt) gửi đến **Gemini 2.5 Flash API**:
+Chuỗi `rawOcrText` được gửi lên Backend Spring Boot. Tại `GeminiService.java`, hệ thống xây dựng câu lệnh chỉ dẫn nghiêm ngặt (System Prompt) gửi đến **Gemini 3.5 Flash-Lite API**:
 
 ```text
 Phân tích đoạn văn bản OCR từ hóa đơn sau và trích xuất các thông tin dưới dạng JSON chuẩn:
@@ -323,7 +323,7 @@ Văn bản OCR:
 {rawOcrText}
 ```
 
-* Gemini 2.5 Flash trả về chuỗi JSON có cấu trúc rõ ràng:
+* Gemini 3.5 Flash-Lite trả về chuỗi JSON có cấu trúc rõ ràng:
   ```json
   {
     "merchant": "Highlands Coffee",

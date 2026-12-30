@@ -6,7 +6,7 @@
 **Khoa:** Công nghệ Thông tin – Trường Đại học Kiến trúc Hà Nội  
 
 > **Căn cứ thực hiện:**  
-> Toàn bộ nội dung của Chương 3 được xây dựng và triển khai dựa trên **Đề xuất Kế hoạch Thực hiện Đề tài Tốt nghiệp** ([KE_HOACH_DO_AN.md](file:///d:/Project/KHMT/DATN/docs/KE_HOACH_DO_AN.md)), trực tiếp hiện thực hóa 3 nội dung trọng tâm:
+> Toàn bộ nội dung của Chương 3 được xây dựng và triển khai dựa trên **Đề xuất Kế hoạch Thực hiện Đề tài Tốt nghiệp** ([KE_HOACH_DO_AN.md](KE_HOACH_DO_AN.md)), trực tiếp hiện thực hóa 3 nội dung trọng tâm:
 > - **Nội dung 3 (Tuần 4):** Cài đặt môi trường phát triển (Android Studio, IntelliJ IDEA, Docker); xây dựng cơ sở dữ liệu MySQL theo thiết kế ERD; cấu hình Firebase Authentication; dựng khung dự án Backend (Spring Boot) và Mobile (Android Kotlin).
 > - **Nội dung 4 (Tuần 5 – Tuần 8):** Xây dựng, lập trình các chức năng chính của hệ thống: đăng nhập/đăng ký (Firebase Auth, Google Sign-In); quản lý tài khoản ví; quản lý giao dịch thu chi; quản lý danh mục; thiết lập ngân sách và cảnh báo vượt hạn mức; giao dịch định kỳ; thiết kế giao diện người dùng theo Obsidian Dark Theme.
 > - **Nội dung 5 (Tuần 9 – Tuần 13):** Huấn luyện mô hình AI (YOLOv8, Random Forest), chuyển đổi sang TFLite và ONNX; tích hợp nhận diện sản phẩm qua Camera (CameraX + YOLOv8 On-Device); tích hợp quét hóa đơn thông minh (Google ML Kit OCR + Gemini AI); tích hợp ONNX Runtime trên Backend; xây dựng module báo cáo trực quan (biểu đồ PieChart, BarChart); kiểm thử toàn bộ hệ thống, sửa lỗi và tối ưu hiệu năng.
@@ -190,7 +190,7 @@ Tại module Android Client:
 Nhận diện vật thể bằng YOLO chỉ cho biết *"ảnh chứa vật thể gì"*, nhưng để đưa ra quyết định tài chính chuẩn xác cần xác định *"vật thể đó thuộc danh mục chi tiêu nào"*. Đề tài giải quyết bài toán này qua mô hình Random Forest:
 
 1. **Trích xuất 27 đặc trưng đa chiều (`Feature Engineering`):**
-   Hàm `compute_features()` trong [config.py](file:///d:/Project/KHMT/DATN/ai-pipeline/config.py) chuyển đổi danh sách các phát hiện của YOLO thành vector 27 số thực:
+   Hàm `compute_features()` trong [config.py](ai-pipeline\config.py) chuyển đổi danh sách các phát hiện của YOLO thành vector 27 số thực:
    - 18 đặc trưng nhị phân (`has_<label>`): Đánh dấu sự xuất hiện của từng loại sản phẩm (0 hoặc 1).
    - 5 đặc trưng nhóm đếm (`group_counts`): `food_drink_count`, `transport_count`, `shopping_count`, `entertainment_count`, `health_count`.
    - 4 đặc trưng thống kê độ tin cậy (`confidence_stats`): `total_objects`, `max_confidence`, `avg_confidence`, `low_confidence_count`.
@@ -215,8 +215,8 @@ Hiện thực hóa tại `ScanBillActivity.kt` và `GeminiService.java`:
    - Khi người dùng chụp ảnh hóa đơn, thư viện **Google ML Kit Text Recognition** phân tích tức thì các khối chữ trong ảnh.
    - Quá trình chạy hoàn toàn Offline trên máy, tốc độ cực nhanh (350 – 480ms), bóc tách được toàn bộ các dòng chữ và số trên hóa đơn.
 2. **Bóc tách ngữ cảnh qua Mô hình Ngôn ngữ Lớn (LLM Analysis):**
-   - Client gửi đoạn text OCR thô lên endpoint `/api/ai/scan-bill`.
-   - `GeminiService.java` đóng gói nội dung vào prompt kỹ thuật và gửi tới mô hình **Google Gemini 2.5 Flash** kèm cấu trúc JSON Schema bắt buộc:
+   - Client gửi đoạn text OCR thô lên endpoint `/api/ai-scan/classify`.
+   - `GeminiService.java` đóng gói nội dung vào prompt kỹ thuật và gửi tới mô hình **Google Gemini 3.5 Flash-Lite** kèm cấu trúc JSON Schema bắt buộc:
      ```json
      {
        "amount": 145000,
@@ -239,7 +239,7 @@ Hiện thực hóa tại `ScanBillActivity.kt` và `GeminiService.java`:
 ## 3.4. Kiểm thử toàn bộ hệ thống, Sửa lỗi và Tối ưu hiệu năng (Căn cứ Nội dung 5)
 
 ### 3.4.1. Kết quả kiểm thử phần mềm tự động (Unit & Integration Testing)
-Toàn bộ các nghiệp vụ trọng yếu và các tầng API Controller của hệ thống máy chủ Backend được kiểm thử tự động toàn diện bằng JUnit 5, Mockito và Spring Boot MockMvc với tổng cộng **78 ca kiểm thử (100% Passed)**:
+Toàn bộ các nghiệp vụ trọng yếu và các tầng API Controller của hệ thống máy chủ Backend được kiểm thử tự động toàn diện bằng JUnit 5, Mockito và Spring Boot MockMvc với tổng cộng **90 ca kiểm thử (100% Passed)**:
 
 | Nhóm kiểm thử | Tên lớp kiểm thử | Số ca (Cases) | Nội dung kiểm thử chính | Kết quả |
 |:---|:---|:---:|:---|:---:|
@@ -260,7 +260,7 @@ Toàn bộ các nghiệp vụ trọng yếu và các tầng API Controller của
 | | `TransactionImageServiceTest` | 4 | Lưu trữ file ảnh hóa đơn, kiểm tra MIME type, xóa chứng từ trên đĩa | **4/4 Passed** |
 | | `TransactionServiceTest` | 5 | Nghiệp vụ biến động số dư ví khi thêm/sửa/xóa giao dịch, dọn ảnh đĩa, rollback | **5/5 Passed** |
 | | `UserServiceTest` | 7 | Đồng bộ người dùng Firebase vào MySQL, cập nhật hồ sơ cá nhân | **7/7 Passed** |
-| **Tổng kết toàn bộ Suite** | **17 Test Classes** | **78** | **Bao phủ toàn diện tầng điều khiển REST API và tầng nghiệp vụ cốt lõi** | **78/78 Passed (100%)** |
+| **Tổng kết toàn bộ Suite** | **18 Test Classes** | **90** | **Bao phủ toàn diện tầng điều khiển REST API và tầng nghiệp vụ cốt lõi** | **90/90 Passed (100%)** |
 
 ### 3.4.2. Đánh giá độ chính xác của các mô hình học máy
 
@@ -326,4 +326,4 @@ Căn cứ theo đúng tiến độ và nội dung cam kết trong **Kế hoạch
 1. Hoàn thành **Nội dung 3**: Thiết lập môi trường chuẩn mực (Android Studio, IntelliJ IDEA, Docker Compose), xây dựng CSDL 9 bảng chuẩn 3NF và cấu hình xác thực đa tầng Firebase Token an toàn.
 2. Hoàn thành **Nội dung 4**: Lập trình hoàn chỉnh 7 phân hệ nghiệp vụ tài chính cốt lõi (Đăng nhập/Đăng ký, Quản lý ví, Giao dịch thu chi, Danh mục, Ngân sách cảnh báo đổi màu, Giao dịch định kỳ) theo ngôn ngữ thiết kế cao cấp Obsidian Dark Theme.
 3. Hoàn thành **Nội dung 5**: Huấn luyện thành công mô hình YOLOv8n (mAP@0.5 đạt 87.6%) chuyển đổi sang TFLite chạy On-Device (34 – 42 FPS); huấn luyện mô hình Random Forest 200 cây (F1 đạt 0.938) tích hợp qua Microsoft ONNX Runtime Java suy luận siêu tốc dưới 2ms; hoàn thiện chức năng quét hóa đơn thông minh OCR + Gemini LLM dưới 2.5 giây; hoàn thành module báo cáo trực quan MPAndroidChart.
-4. Kiểm thử phần mềm tự động đạt **78/78 Test cases passed (100%)**, hệ thống vận hành ổn định, chính xác và có hiệu năng cao trên cả thiết bị thật và môi trường máy chủ container.
+4. Kiểm thử phần mềm tự động đạt **90/90 Test cases passed (100%)**, hệ thống vận hành ổn định, chính xác và có hiệu năng cao trên cả thiết bị thật và môi trường máy chủ container.

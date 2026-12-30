@@ -134,5 +134,5 @@ Tính năng thông minh giúp người dùng không cần gõ tên mặt hàng h
 
 * **Bước 7.1:** Từ BottomSheet `[ + ]`, chọn **"Quét hóa đơn"** $\rightarrow$ Camera chụp hóa đơn.
 * **Bước 7.2:** Google ML Kit OCR nhận diện toàn bộ văn bản thô dạng khối trên thiết bị (Offline).
-* **Bước 7.3:** Gửi văn bản lên Backend $\rightarrow$ Gemini 2.5 Flash API (hoặc bộ Fallback Regex nội bộ) bóc tách: *Tên cửa hàng (Highlands Coffee), Số tiền (89.000 đ), Ngày tháng (2026-10-18), Danh mục (Ăn uống)*.
+* **Bước 7.3:** Gửi văn bản lên Backend $\rightarrow$ Gemini 3.5 Flash-Lite API (hoặc bộ Fallback Regex nội bộ) bóc tách: *Tên cửa hàng (Highlands Coffee), Số tiền (89.000 đ), Ngày tháng (2026-10-18), Danh mục (Ăn uống)*.
 * **Bước 7.4:** Tự động điền vào Form giao dịch cho người dùng xác nhận và lưu chỉ với 1 chạm.

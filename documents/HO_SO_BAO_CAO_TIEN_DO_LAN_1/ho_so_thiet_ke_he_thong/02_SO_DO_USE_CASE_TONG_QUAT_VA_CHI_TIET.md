@@ -13,7 +13,7 @@
 | :--- | :--- | :--- |
 | **Người dùng cá nhân (End User / Chủ ví)** | Tác nhân chính (Primary Actor) | Người dùng trực tiếp sử dụng ứng dụng di động Android: thực hiện đăng ký/đăng nhập, tạo và quản lý ví tiền, ghi chép thu chi thủ công hoặc qua AI, thiết lập ngân sách và xem biểu đồ phân tích. |
 | **Firebase Authentication Service** | Tác nhân phụ / Hệ thống ngoài (External Actor) | Dịch vụ đám mây của Google phụ trách xác thực người dùng qua JWT/OAuth2 (Google Sign-In, Email/Password), cấp định danh duy nhất `firebase_uid` và bảo mật phiên đăng nhập. |
-| **Google Gemini AI Service (Gemini 2.5 Flash)** | Tác nhân phụ / Dịch vụ ngoài (External Actor) | Hệ thống trí tuệ nhân tạo LLM đám mây làm cơ chế dự phòng thông minh (Fallback) bóc tách thực thể hóa đơn khi Regex không tìm thấy trường dữ liệu. |
+| **Google Gemini AI Service (Gemini 3.5 Flash-Lite)** | Tác nhân phụ / Dịch vụ ngoài (External Actor) | Hệ thống trí tuệ nhân tạo LLM đám mây phân tích chính văn bản OCR để bóc tách thực thể hóa đơn; ReceiptParser trên backend dự phòng khi Gemini lỗi. |
 
 ---
 
@@ -23,7 +23,7 @@
 flowchart LR
     User(["👤 Người dùng cá nhân"])
     Firebase["🔥 Firebase Auth Service"]
-    Gemini["✨ Google Gemini 2.5 Flash API"]
+    Gemini["✨ Google Gemini 3.5 Flash-Lite API"]
 
     subgraph "HỆ THỐNG QUẢN LÝ TÀI CHÍNH CÁ NHÂN TÍCH HỢP AI"
         subgraph Sub1["Phân hệ 1: Xác thực & Tài khoản"]
@@ -46,7 +46,7 @@ flowchart LR
 
         subgraph Sub4["Phân hệ 4: AI & Thị giác máy tính"]
             UC10["Quét hóa đơn (OCR ML Kit)"]
-            UC11["Bóc tách Gemini Fallback"]
+            UC11["Bóc tách hóa đơn bằng Gemini"]
             UC12["Nhận diện đồ vật (YOLOv8n TFLite)"]
             UC13["Phân loại danh mục (Random Forest ONNX)"]
         end
@@ -211,7 +211,7 @@ flowchart TD
 flowchart TD
     User(["👤 Người dùng"])
     MLKit["📱 Google ML Kit (On-Device OCR)"]
-    Gemini["✨ Google Gemini 2.5 Flash API"]
+    Gemini["✨ Google Gemini 3.5 Flash-Lite API"]
     YOLO["👁️ YOLOv8n TFLite (18 classes)"]
     RF["🌲 Random Forest ONNX (200 trees)"]
 
@@ -219,7 +219,7 @@ flowchart TD
         UC41["UC-4.1: Chụp / Tải ảnh hóa đơn"]
         UC42["UC-4.2: Nhận diện chữ OCR on-device"]
         UC43["UC-4.3: Bóc tách quy tắc Regex tài chính"]
-        UC44["UC-4.4: Bóc tách LLM Gemini Fallback"]
+        UC44["UC-4.4: Bóc tách LLM Gemini chính, Regex dự phòng"]
         UC45["UC-4.5: Nhận diện vật phẩm chi tiêu YOLOv8n"]
         UC46["UC-4.6: Tự động phân loại danh mục AI"]
         UC47["UC-4.7: Xác nhận & Lưu giao dịch AI"]
@@ -247,7 +247,7 @@ flowchart TD
 | **UC-4.1** | Chụp / Tải ảnh hóa đơn | Người dùng | Chụp từ camera hoặc chọn từ thư viện ảnh thiết bị; `<<include>>` Tiền xử lý ảnh. |
 | **UC-4.2** | Nhận diện chữ OCR on-device | Hệ thống (ML Kit) | Trích xuất văn bản thô từ ảnh hóa đơn trên thiết bị di động, không cần gửi ảnh lên cloud. |
 | **UC-4.3** | Bóc tách quy tắc Regex | Hệ thống | Trích xuất Tên cửa hàng, Ngày thanh toán, Số tiền bằng bộ biểu thức chính quy tiếng Việt. |
-| **UC-4.4** | Bóc tách LLM Gemini Fallback | Hệ thống, Gemini | `<<extend>>` từ Regex: Khi Regex không trích xuất được số tiền, gửi văn bản thô lên Gemini 2.5 Flash để nhận JSON cấu trúc. |
+| **UC-4.4** | Bóc tách LLM Gemini chính, Regex dự phòng | Hệ thống, Gemini | Gửi văn bản OCR lên Gemini 3.5 Flash-Lite để nhận JSON cấu trúc; dùng ReceiptParser nếu Gemini lỗi. |
 | **UC-4.5** | Nhận diện vật phẩm YOLOv8n | Người dùng, YOLO | Phát hiện thời gian thực trên Camera 18 lớp vật phẩm (food, clothes, drinks, shoes, books, v.v.). |
 | **UC-4.6** | Tự động phân loại danh mục AI | Hệ thống (Random Forest) | Trích xuất 27 đặc trưng (từ vựng TF-IDF, số tiền, ngày giờ) đưa qua Random Forest ONNX Runtime để dự đoán Category ID. |
 | **UC-4.7** | Xác nhận & Lưu giao dịch AI | Người dùng, Hệ thống | Điền sẵn Form giao dịch cho người dùng xác nhận hoặc điều chỉnh; lưu nhật ký `ai_scan_logs` để tái huấn luyện mô hình. |
@@ -325,8 +325,8 @@ flowchart TD
 
 ---
 
-### 4.3. Đặc tả UC-4.2: Quét hóa đơn và Bóc tách thông tin thông minh (OCR + Gemini Fallback)
-* **Tác nhân:** Người dùng cá nhân, Google ML Kit Text Recognition, Google Gemini 2.5 Flash API.
+### 4.3. Đặc tả UC-4.2: Quét hóa đơn và Bóc tách thông tin thông minh (OCR + Gemini chính, Regex dự phòng)
+* **Tác nhân:** Người dùng cá nhân, Google ML Kit Text Recognition, Google Gemini 3.5 Flash-Lite API.
 * **Tiền điều kiện:** Người dùng đã cấp quyền truy cập Camera / Bộ nhớ thiết bị.
 * **Hậu điều kiện:** Thông tin hóa đơn (Số tiền, Ngày, Cửa hàng, Danh mục gợi ý) được tự động điền sẵn vào Form giao dịch.
 * **Luồng sự kiện chính (Normal Flow):**
@@ -336,7 +336,7 @@ flowchart TD
   4. Bộ lọc Regex tài chính phân tích chuỗi văn bản để tìm kiếm: Tổng tiền (Total/Tổng cộng), Ngày lập hóa đơn, Tên cửa hàng.
   5. *Điều kiện rẽ nhánh:*
      - **Nếu Regex bóc tách thành công đủ các trường:** Chuyển sang bước 7.
-     - **Nếu Regex không tìm thấy tổng tiền (do hóa đơn mờ hoặc viết tắt):** Hệ thống kích hoạt Gemini Fallback: Gửi Raw OCR text lên Google Gemini 2.5 Flash API với Prompt trích xuất có cấu trúc, Gemini phản hồi kết quả dạng JSON.
+     - **Nếu Regex không tìm thấy tổng tiền (do hóa đơn mờ hoặc viết tắt):** Hệ thống kích hoạt Gemini chính, Regex dự phòng: Gửi Raw OCR text lên Google Gemini 3.5 Flash-Lite API với Prompt trích xuất có cấu trúc, Gemini phản hồi kết quả dạng JSON.
   6. Mô hình Random Forest chạy qua ONNX Runtime để dự đoán Category ID phù hợp nhất.
   7. Ứng dụng hiển thị Form giao dịch với toàn bộ các trường đã được điền sẵn thông minh.
   8. Người dùng kiểm tra, chỉnh sửa nếu cần và nhấn 'Lưu giao dịch'.

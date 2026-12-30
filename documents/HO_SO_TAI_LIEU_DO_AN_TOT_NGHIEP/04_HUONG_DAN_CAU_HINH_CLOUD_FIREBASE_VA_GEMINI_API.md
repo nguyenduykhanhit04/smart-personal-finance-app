@@ -231,19 +231,19 @@ services:
 ```
 
 #### Cách 2: Điền vào file cấu hình cục bộ khi chạy thử nghiệm
-Mở file [backend/src/main/resources/ai-settings.properties](file:///d:/Project/KHMT/DATN/backend/src/main/resources/ai-settings.properties):
+Mở file [backend/src/main/resources/ai-settings.properties](backend\src\main\resources\ai-settings.properties):
 ```properties
 # Điền API Key của bạn thay thế cho placeholder (hoặc giữ nguyên nếu đã đặt biến môi trường):
 gemini.api.key=${GEMINI_API_KEY:YOUR_GEMINI_API_KEY_HERE}
 
-# Endpoint model gemini-2.5-flash (tốc độ cao, tối ưu chi phí):
-gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+# Endpoint model gemini-3.5-flash-lite (tốc độ cao, tối ưu chi phí):
+gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent
 ```
 
 ---
 
 ### 3.3 Kỹ thuật Prompt Engineering bóc tách 4 trường thông tin
-Trong mã nguồn [backend/src/main/java/.../GeminiService.java](file:///d:/Project/KHMT/DATN/backend/src/main/java/com/example/financebackend/service/ai/GeminiService.java), hệ thống gửi kèm văn bản OCR cùng một đoạn Prompt chỉ dẫn nghiêm ngặt:
+Trong mã nguồn [backend/src/main/java/.../GeminiService.java](backend\src\main\java\com\example\financebackend\service\ai\GeminiService.java), hệ thống gửi kèm văn bản OCR cùng một đoạn Prompt chỉ dẫn nghiêm ngặt:
 
 ```text
 Phân tích đoạn văn bản OCR từ hóa đơn sau và trích xuất các thông tin dưới dạng JSON chuẩn:

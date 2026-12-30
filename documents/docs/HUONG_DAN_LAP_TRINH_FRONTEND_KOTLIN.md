@@ -96,7 +96,7 @@ Toàn bộ ứng dụng Android trong đồ án được xây dựng theo kiến
 Trước đây, Android dùng hàm `findViewById<Button>(R.id.btnLogin)` rất dễ gây lỗi crash app (`NullPointerException` nếu gõ sai ID, hoặc `ClassCastException` nếu ép sai kiểu).  
 Dự án của bạn sử dụng **ViewBinding** - công nghệ hiện đại, tự động sinh mã an toàn kiểu (Type-Safe).
 
-Kích hoạt trong file [android-app/app/build.gradle](file:///d:/Project/KHMT/DATN/android-app/app/build.gradle):
+Kích hoạt trong file [android-app/app/build.gradle](android-app\app\build.gradle):
 ```groovy
 android {
     ...

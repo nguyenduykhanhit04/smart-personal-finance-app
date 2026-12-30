@@ -1,13 +1,13 @@
-# F13 - QUÉT VÀ BÓC TÁCH HÓA ĐƠN THÔNG MINH (OCR & GEMINI FALLBACK)
+# F13 - QUÉT VÀ BÓC TÁCH HÓA ĐƠN THÔNG MINH (OCR + GEMINI, REGEX DỰ PHÒNG)
 
 ## 1. Thông tin chung
 | Trường | Giá trị |
 | :--- | :--- |
 | **ID** | F13 |
-| **Tên chức năng** | Quét & Bóc tách hóa đơn thông minh (ML Kit OCR + Regex + Gemini 2.5 Flash Fallback) |
+| **Tên chức năng** | Quét & Bóc tách hóa đơn thông minh (ML Kit OCR + Gemini, Regex dự phòng) |
 | **Module** | Module 8: AI OCR Hóa đơn |
 | **Actor** | End User, Google Gemini AI Service |
-| **Mô tả ngắn** | Cho phép người dùng chụp ảnh hóa đơn bán lẻ hoặc hóa đơn dịch vụ. Ứng dụng Android chạy Google ML Kit Text Recognition on-device để bóc tách chuỗi chữ thô (`rawOcrText`), sau đó gửi lên Backend. Backend ưu tiên phân tích bằng Google Gemini 2.5 Flash API với Structured Output JSON; nếu Gemini lỗi hoặc offline, hệ thống tự động Fallback về bộ phân tích Heuristic Regex tiếng Việt (`ReceiptParser`), tự động dự đoán danh mục và tạo bản ghi lưu vết trong `ai_scan_logs`. |
+| **Mô tả ngắn** | Cho phép người dùng chụp ảnh hóa đơn bán lẻ hoặc hóa đơn dịch vụ. Ứng dụng Android chạy Google ML Kit Text Recognition on-device để bóc tách chuỗi chữ thô (`rawOcrText`), sau đó gửi lên Backend. Backend ưu tiên phân tích bằng Google Gemini 3.5 Flash-Lite API với Structured Output JSON; nếu Gemini lỗi hoặc offline, hệ thống tự động Fallback về bộ phân tích Heuristic Regex tiếng Việt (`ReceiptParser`), tự động dự đoán danh mục và tạo bản ghi lưu vết trong `ai_scan_logs`. |
 | **Trigger** | Người dùng mở tính năng Scan Hóa đơn trên màn hình thêm giao dịch hoặc chọn `ScanBillActivity`. |
 | **Tiền điều kiện** | Người dùng đã đăng nhập; cấp quyền Camera/Thư viện ảnh; ảnh chụp có chứa văn bản hóa đơn đọc được. |
 | **Hậu điều kiện** | Tạo một bản ghi log trong bảng `ai_scan_logs`; trả về thông tin đã trích xuất (`detectedMerchant`, `detectedAmount`, `detectedDate`, `suggestedCategoryId`, `confidenceScore`) để tự động điền Form tạo giao dịch trên Android. |
@@ -18,7 +18,7 @@
 2. Mô hình Google ML Kit Text Recognition trên Android nhận diện toàn bộ chuỗi văn bản thô từ ảnh.
 3. Android gửi request `POST /api/ai-scan/classify` kèm `userId` và `rawOcrText`.
 4. Backend tiếp nhận chuỗi văn bản thô:
-   - **Thử nghiệm nhánh chính (Gemini 2.5 Flash):** Gửi Prompt yêu cầu trích xuất có cấu trúc kèm `rawOcrText` sang Google Gemini API với `responseMimeType = "application/json"`.
+   - **Thử nghiệm nhánh chính (Gemini 3.5 Flash-Lite):** Gửi Prompt yêu cầu trích xuất có cấu trúc kèm `rawOcrText` sang Google Gemini API với `responseMimeType = "application/json"`.
    - Gemini API phản hồi JSON: `{merchant, amount, date, category}`.
    - Backend giải mã JSON, gán độ tin cậy `confidenceScore = 0.95`.
 5. Backend gọi `CategoryService.findCategoryByKeyword` để ánh xạ từ khóa tiếng Anh (`food`, `transport`, `shopping`,...) sang `Category` tiếng Việt trong MySQL.
@@ -75,7 +75,7 @@
 flowchart TD
     Start["Người dùng chụp ảnh hóa đơn"] --> MLKit["Android: Google ML Kit trích xuất Raw OCR"]
     MLKit --> PostAPI["POST /api/ai-scan/classify"]
-    PostAPI --> TryGemini{"Thử gọi Gemini 2.5 Flash API"}
+    PostAPI --> TryGemini{"Thử gọi Gemini 3.5 Flash-Lite API"}
     TryGemini -- Thành công --> ParseGemini["Trích xuất JSON {merchant, amount, date, category}<br/>confidenceScore = 0.95"]
     TryGemini -- Thất bại (Lỗi / Timeout) --> FallbackRegex["Chạy Heuristic ReceiptParser (Regex)<br/>confidenceScore = 0.65"]
     ParseGemini --> MatchCat["Khớp từ khóa danh mục với bảng categories"]
@@ -92,7 +92,7 @@ sequenceDiagram
     actor User as End User
     participant App as Android ScanBillActivity
     participant Ctrl as AiScanController
-    participant Gemini as Google Gemini 2.5 Flash
+    participant Gemini as Google Gemini 3.5 Flash-Lite
     participant Regex as ReceiptParser (Fallback)
     participant CatSvc as CategoryService
     participant AiSvc as AiScanService
@@ -157,7 +157,7 @@ erDiagram
 | Mã quy tắc | Nội dung quy tắc | Nơi kiểm tra | File:dòng |
 | :---: | :--- | :---: | :--- |
 | **BR-13.1** | `rawOcrText` không được để trống | BE Validation | `AiScanClassifyRequest.java` |
-| **BR-13.2** | Ưu tiên gọi Gemini Flash 2.5 với Structured JSON; chỉ kích hoạt Regex khi gọi Gemini thất bại | BE Controller | `AiScanController.java:62-81` |
+| **BR-13.2** | Ưu tiên gọi Gemini 3.5 Flash-Lite với Structured JSON; chỉ kích hoạt Regex khi gọi Gemini thất bại | BE Controller | `AiScanController.java:62-81` |
 | **BR-13.3** | Mọi lần scan đều phải tạo bản ghi log trong `ai_scan_logs` để phục vụ đánh giá độ chính xác | BE Controller | `AiScanController.java:97-105` |
 
 ## 9. Phân quyền
@@ -170,7 +170,7 @@ erDiagram
 | Lỗi CSDL khi lưu log | `DataAccessException` | 500 | Lỗi hệ thống | Rollback bản ghi log |
 
 ## 11. Phụ thuộc và tích hợp
-- **Dịch vụ ngoài:** Google Gemini 2.5 Flash API (cấu hình trong `ai-settings.properties`).
+- **Dịch vụ ngoài:** Google Gemini 3.5 Flash-Lite API (cấu hình trong `ai-settings.properties`).
 - **On-device AI:** Google ML Kit Text Recognition on Android.
 - Tích hợp với [F14 - Phản hồi hóa đơn AI](F14-phan-hoi-xac-nhan-hoa-don-ai.md).
 

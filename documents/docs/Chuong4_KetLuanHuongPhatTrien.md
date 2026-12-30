@@ -6,7 +6,7 @@
 **Khoa:** Công nghệ Thông tin – Trường Đại học Kiến trúc Hà Nội  
 
 > **Căn cứ thực hiện:**  
-> Nội dung Chương 4 trực tiếp hiện thực hóa **Nội dung 6 (Tuần 14 – Tuần 15)** trong **Đề xuất Kế hoạch Thực hiện Đề tài Tốt nghiệp** ([KE_HOACH_DO_AN.md](file:///d:/Project/KHMT/DATN/docs/KE_HOACH_DO_AN.md)):  
+> Nội dung Chương 4 trực tiếp hiện thực hóa **Nội dung 6 (Tuần 14 – Tuần 15)** trong **Đề xuất Kế hoạch Thực hiện Đề tài Tốt nghiệp** ([KE_HOACH_DO_AN.md](KE_HOACH_DO_AN.md)):
 > *"Hoàn thiện báo cáo đồ án tốt nghiệp, chuẩn bị bảo vệ: Triển khai hoàn chỉnh hệ thống và hoàn thành báo cáo đồ án tốt nghiệp."*
 
 ---
@@ -19,7 +19,7 @@ Sau 15 tuần nghiên cứu, thiết kế và phát triển theo đúng lộ tr�
 1. Làm chủ kiến trúc **Edge Computing (AI trên thiết bị di động)**: Triển khai thành công mô hình nhận diện vật thể YOLOv8n trên Android thông qua CameraX và TensorFlow Lite, đạt tốc độ khung hình 34 – 42 FPS mà không gây nóng máy hoặc giật lag.
 2. Xây dựng thành công **Pipeline AI 2 giai đoạn (Two-Stage Pipeline)** độc đáo: Giải quyết triệt để bài toán chuyển đổi từ kết quả phát hiện vật thể thị giác (18 lớp sản phẩm) sang danh mục tài chính (6 danh mục chi tiêu) thông qua 27 đặc trưng kỹ thuật và mô hình Random Forest (200 cây quyết định).
 3. Đột phá trong việc tích hợp **Microsoft ONNX Runtime Java** trực tiếp vào Spring Boot 3, loại bỏ hoàn toàn nhu cầu dựng máy chủ Python phụ trợ, đạt tốc độ suy luận dưới 2ms kèm cơ chế phòng vệ Heuristic Rule-based Fallback an toàn.
-4. Hiện thực hóa giải pháp **bóc tách hóa đơn thông minh kết hợp (Hybrid OCR + LLM)**: Kết hợp nhận dạng ký tự quang học Google ML Kit Offline trên máy và khả năng hiểu ngữ cảnh tiếng Việt sâu sắc của Google Gemini 2.5 Flash trên Cloud, khắc phục triệt để hạn chế của phương pháp bóc tách bằng Regex truyền thống.
+4. Hiện thực hóa giải pháp **bóc tách hóa đơn thông minh kết hợp (Hybrid OCR + LLM)**: Kết hợp nhận dạng ký tự quang học Google ML Kit Offline trên máy và khả năng hiểu ngữ cảnh tiếng Việt sâu sắc của Google Gemini 3.5 Flash-Lite trên Cloud, khắc phục triệt để hạn chế của phương pháp bóc tách bằng Regex truyền thống.
 5. Áp dụng chuẩn mực kiến trúc phần mềm hiện đại: Mô hình **MVVM (Model-View-ViewModel)** trên Android và kiến trúc phân tầng RESTful **Stateless Security** với Firebase ID Token trên Spring Boot 3, container hóa toàn bộ bằng Docker Compose.
 
 ### 4.1.2. Về mặt sản phẩm phần mềm
@@ -30,7 +30,7 @@ Sau 15 tuần nghiên cứu, thiết kế và phát triển theo đúng lộ tr�
 2. **Hệ thống máy chủ Backend REST API:**
    - 11 REST Controllers chuẩn hóa định dạng phản hồi `ApiResponse<T>` và xử lý lỗi tập trung `GlobalExceptionHandler`.
    - Bảo vệ an toàn tuyệt đối dữ liệu người dùng qua lớp lọc bảo mật `FirebaseAuthFilter`.
-   - Bộ kiểm thử tự động toàn diện đạt kết quả **78/78 Test cases passed (100%)** bao gồm đầy đủ Controller MockMvc Tests và Service Business Logic Tests.
+   - Bộ kiểm thử tự động toàn diện đạt kết quả **90/90 Test cases passed (100%)** bao gồm đầy đủ Controller MockMvc Tests và Service Business Logic Tests.
 3. **Cơ sở dữ liệu MySQL 8.0:**
    - 9 bảng quan hệ chuẩn hóa 3NF, hỗ trợ hoàn hảo bộ mã tiếng Việt `utf8mb4_unicode_ci` và tự động dọn rác liên đới qua khóa ngoại `CASCADE`.
 4. **Bộ mô hình Trí tuệ Nhân tạo đã huấn luyện:**
@@ -44,7 +44,7 @@ Sau 15 tuần nghiên cứu, thiết kế và phát triển theo đúng lộ tr�
 | 1 | Quản lý thu chi toàn diện, đa ví tài chính, ngân sách cảnh báo và giao dịch định kỳ. | Hoàn thành 100%: Quản lý 3 loại ví, giao dịch cộng/trừ số dư tự động, ngân sách đổi màu 3 cấp độ (<80%, 80-100%, >100%), lịch lặp định kỳ linh hoạt. | **Đạt xuất sắc** |
 | 2 | Tích hợp YOLOv8 On-Device nhận diện sản phẩm qua Camera thời gian thực. | Hoàn thành 100%: Nhận diện 18 lớp mặt hàng qua CameraX + TFLite, tốc độ đạt 34 – 42 FPS, vẽ bounding box trực tiếp mượt mà. | **Đạt xuất sắc** |
 | 3 | Pipeline AI 2 giai đoạn kết hợp YOLOv8 và Random Forest (ONNX Java Backend) gợi ý danh mục chi tiêu. | Hoàn thành 100%: Trích xuất 27 đặc trưng, suy luận phân loại qua Microsoft ONNX Runtime Java dưới 2ms, độ chính xác 94.21%. | **Đạt xuất sắc** |
-| 4 | Quét hóa đơn thông minh OCR (ML Kit) kết hợp Mô hình Ngôn ngữ Lớn (Gemini AI). | Hoàn thành 100%: OCR Offline trong 400ms, Gemini 2.5 Flash bóc tách đúng JSON tổng tiền, ngày, danh mục trong 2.5 giây. | **Đạt xuất sắc** |
+| 4 | Quét hóa đơn thông minh OCR (ML Kit) kết hợp Mô hình Ngôn ngữ Lớn (Gemini AI). | Hoàn thành 100%: OCR Offline trong 400ms, Gemini 3.5 Flash-Lite bóc tách đúng JSON tổng tiền, ngày, danh mục trong 2.5 giây. | **Đạt xuất sắc** |
 | 5 | Module báo cáo trực quan với biểu đồ PieChart, BarChart đa chiều. | Hoàn thành 100%: MPAndroidChart hiển thị tỷ trọng danh mục (PieChart) và tương quan thu chi 12 tháng (BarChart). | **Đạt xuất sắc** |
 
 ---

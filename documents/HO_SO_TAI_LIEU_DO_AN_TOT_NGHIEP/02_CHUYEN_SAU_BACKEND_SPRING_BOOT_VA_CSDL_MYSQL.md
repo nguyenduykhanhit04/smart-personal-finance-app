@@ -23,7 +23,7 @@
    - [3.7 Module Tích hợp AI ONNX & Quét hóa đơn (AiScanService & GeminiService)](#37-module-tích-hợp-ai-onnx--quét-hóa-đơn-aiscanservice--geminiservice)
 4. [Bảo mật Hệ thống & Xác thực (Spring Security & Firebase Admin SDK)](#4-bảo-mật-hệ-thống--xác-thực-spring-security--firebase-admin-sdk)
 5. [Đặc tả Hệ thống RESTful API (Endpoints Specification)](#5-đặc-tả-hệ-thống-restful-api-endpoints-specification)
-6. [Bộ Kiểm thử Tự động Toàn diện (88 Test Cases Đạt 100%)](#6-bộ-kiểm-thử-tự-động-toàn-diện-88-test-cases-đạt-100)
+6. [Bộ Kiểm thử Tự động Toàn diện (90 Test Cases Đạt 100%)](#6-bộ-kiểm-thử-tự-động-toàn-diện-90-test-cases-đạt-100)
 7. [Đóng gói Docker Container & Triển khai Hệ thống](#7-đóng-gói-docker-container--triển-khai-hệ-thống)
 
 ---
@@ -245,7 +245,7 @@ Lưu vết các lượt phân tích hình ảnh và hóa đơn để đánh giá
 
 ### 3.7 Module Tích hợp AI ONNX & Quét hóa đơn (AiScanService & GeminiService)
 * **Nạp mô hình ONNX:** Nạp mô hình `random_forest_model.onnx` bằng `OrtEnvironment` ngay khi khởi động ứng dụng. Khi nhận 27 đặc trưng từ Android, hệ thống suy luận phân loại trong vòng **< 2 mili-giây**.
-* **Tích hợp Gemini 2.5 Flash:** Sử dụng `RestTemplate` gọi API của Google với cấu trúc JSON Schema chuẩn.
+* **Tích hợp Gemini 3.5 Flash-Lite:** Sử dụng `RestTemplate` gọi API của Google với cấu trúc JSON Schema chuẩn.
 * **Bộ dự phòng Fallback Regex (`ReceiptParser`):** Nếu mất mạng hoặc hết quota Gemini, hệ thống tự động chuyển sang bóc tách số tiền và ngày tháng bằng Regex cục bộ, đảm bảo dịch vụ luôn thông suốt.
 
 ---
@@ -288,16 +288,16 @@ Backend áp dụng kiến trúc bảo mật không trạng thái (**Stateless Au
 
 ---
 
-## 6. BỘ KIỂM THỬ TỰ ĐỘNG TOÀN DIỆN (88 TEST CASES ĐẠT 100%)
+## 6. BỘ KIỂM THỬ TỰ ĐỘNG TOÀN DIỆN (90 TEST CASES ĐẠT 100%)
 
 Hệ thống được kiểm thử tự động nghiêm ngặt bằng **JUnit 5** và **Mockito**:
-* **Tổng số bài test tự động:** **88 Tests**
-* **Tỷ lệ thành công:** **100% (88 Passed, 0 Failures, 0 Errors, 0 Skipped)**
+* **Tổng số bài test tự động:** **90 Tests**
+* **Tỷ lệ thành công:** **100% (90 Passed, 0 Failures, 0 Errors, 0 Skipped)**
 * **Thời gian thực thi:** **~10.2 giây**
 
 ```text
 [INFO] Results:
-[INFO] Tests run: 88, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 90, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 

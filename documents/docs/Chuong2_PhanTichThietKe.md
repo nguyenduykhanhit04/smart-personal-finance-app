@@ -219,8 +219,8 @@ flowchart LR
   1. Người dùng chọn chức năng "Quét hóa đơn" trên ứng dụng.
   2. Màn hình Camera hiển thị với khung định vị hóa đơn. Người dùng nhấn nút chụp hoặc chọn ảnh từ thư viện.
   3. Ứng dụng kích hoạt thư viện Google ML Kit trích xuất toàn bộ văn bản thô từ ảnh theo thời gian thực (On-Device).
-  4. Ứng dụng gửi văn bản thô (raw OCR text) lên API `/api/ai/scan-bill` của Backend.
-  5. Backend đóng gói văn bản vào Prompt kỹ thuật và gọi Google Gemini 2.5 Flash API để phân tích ngữ nghĩa.
+  4. Ứng dụng gửi văn bản thô (raw OCR text) lên API `/api/ai-scan/classify` của Backend.
+  5. Backend đóng gói văn bản vào Prompt kỹ thuật và gọi Google Gemini 3.5 Flash-Lite API để phân tích ngữ nghĩa.
   6. Gemini AI trả về chuỗi JSON chứa các trường: `merchant`, `amount`, `date`, `category`.
   7. Backend lưu nhật ký quét vào bảng `ai_scan_logs` và trả dữ liệu chuẩn hóa về cho ứng dụng di động.
   8. Ứng dụng mở màn hình Thêm giao dịch với các trường thông tin (Số tiền, Danh mục, Tên giao dịch, Ngày) đã được điền sẵn.
@@ -583,7 +583,7 @@ Hệ thống được tổ chức theo kiến trúc 3 tầng tiêu chuẩn, phâ
 │   - Web Controllers: 11 RESTful Controllers                                 │
 │   - Business Services: Logic thu chi, ngân sách, báo cáo                    │
 │   - AI Inference Engine: Microsoft ONNX Runtime Java (< 2ms) + Fallback     │
-│   - Cloud AI Integration: Google Gemini 2.5 Flash SDK                       │
+│   - Cloud AI Integration: Google Gemini 3.5 Flash-Lite SDK                       │
 │   - Data Access: Spring Data JPA, Hibernate ORM, HikariCP Connection Pool   │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │
@@ -652,7 +652,7 @@ Tầng Backend được tổ chức phân lớp nghiêm ngặt nhằm đảm b�
 3. **Service Layer:** Triển khai toàn bộ quy tắc nghiệp vụ (Business Rules), tính toán dòng tiền, điều chỉnh số dư tài khoản trong một giao dịch cơ sở dữ liệu duy nhất (`@Transactional`).
 4. **AI Integration Service:**
    - `ProductClassifierService`: Vector hóa danh sách vật thể và chạy suy luận Random Forest qua **Microsoft ONNX Runtime Java**.
-   - `GeminiService`: Đóng gói ngữ cảnh văn bản và giao tiếp với Google Gemini 2.5 Flash API.
+   - `GeminiService`: Đóng gói ngữ cảnh văn bản và giao tiếp với Google Gemini 3.5 Flash-Lite API.
 5. **Repository Layer:** Sử dụng Spring Data JPA để tương tác với MySQL, tự động sinh các câu lệnh SQL tối ưu.
 6. **Chuẩn hóa phản hồi & Xử lý lỗi tập trung:**
    - Mọi API trả về đối tượng `ApiResponse<T>` thống nhất cấu trúc:
@@ -701,7 +701,7 @@ Hệ thống cung cấp hệ thống API RESTful toàn diện phục vụ toàn 
 | | `PUT` | `/api/recurring-transactions/{id}` | Token | Cập nhật hoặc tạm dừng lịch định kỳ |
 | | `DELETE`| `/api/recurring-transactions/{id}` | Token | Hủy bỏ lịch định kỳ |
 | | `POST` | `/api/recurring-transactions/trigger` | Token | Kích hoạt quét và phát sinh giao dịch định kỳ tức thì |
-| **Trí tuệ Nhân tạo**| `POST`| `/api/ai/scan-bill` | Token | Bóc tách thông tin hóa đơn (OCR text -> Gemini LLM) |
+| **Trí tuệ Nhân tạo**| `POST`| `/api/ai-scan/classify` | Token | Bóc tách thông tin hóa đơn (OCR text -> Gemini LLM) |
 | | `POST` | `/api/ai/classify-product` | Token | Nhận danh sách vật thể YOLO -> Dự đoán danh mục qua ONNX |
 | **Báo cáo** | `GET` | `/api/reports/monthly?userId={id}&month={m}&year={y}` | Token | Báo cáo cơ cấu thu chi tháng & tỷ lệ danh mục |
 | | `GET` | `/api/reports/annual?userId={id}&year={y}` | Token | Báo cáo dòng tiền 12 tháng trong năm |
@@ -732,13 +732,13 @@ sequenceDiagram
     actor User as Người dùng
     participant App as Android Client (Camera & ML Kit)
     participant Backend as Spring Boot API (AiScanController)
-    participant Gemini as Google Gemini 2.5 Flash
+    participant Gemini as Google Gemini 3.5 Flash-Lite
     participant DB as MySQL Database
 
     User->>App: Mở màn hình Quét hóa đơn & Chụp ảnh
     App->>App: Google ML Kit phân tích khối chữ (Offline OCR)
     Note over App: Trích xuất chuỗi rawOcrText<br/>(không cần kết nối mạng)
-    App->>Backend: POST /api/ai/scan-bill { rawText, userId }
+    App->>Backend: POST /api/ai-scan/classify { rawText, userId }
     Backend->>Backend: Xây dựng Prompt ngữ cảnh & JSON Schema
     Backend->>Gemini: Gọi Generative AI API kèm Prompt và rawText
     Gemini-->>Backend: Phản hồi cấu trúc JSON { merchant, amount, date, category }

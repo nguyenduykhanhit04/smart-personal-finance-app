@@ -20,7 +20,7 @@ Hệ thống gồm 9 nhóm yêu cầu chức năng cốt lõi:
 | **FR-04** | **Quản lý Giao dịch Thu Chi** | Thêm, sửa, xóa giao dịch; Tự động bù trừ và rollback số dư ví an toàn; Đính kèm ảnh chứng từ; Lọc và tìm kiếm giao dịch theo ngày/tháng. | Bắt buộc (High) |
 | **FR-05** | **Quản lý Ngân sách & Cảnh báo** | Đặt hạn mức chi theo tháng cho danh mục; Theo dõi tiến độ; Cảnh báo trực quan 3 cấp màu: Xanh (<80%), Vàng cam (80-100%), Đỏ (>100%). | Bắt buộc (High) |
 | **FR-06** | **Quản lý Giao dịch Định kỳ** | Lên lịch lặp tự động (ngày, tuần, tháng, năm); Cronjob 00:00 tự động sinh giao dịch; Endpoint `/trigger` kích hoạt tức thì phục vụ demo. | Khuyến nghị (Medium) |
-| **FR-07** | **Quét Hóa đơn Thông minh (AI)** | Chụp ảnh hóa đơn; Google ML Kit OCR nhận dạng chữ offline trên máy; Google Gemini 2.5 Flash bóc tách JSON (tiền, ngày, quán); Tự điền form. | Bắt buộc (High) |
+| **FR-07** | **Quét Hóa đơn Thông minh (AI)** | Chụp ảnh hóa đơn; Google ML Kit OCR nhận dạng chữ offline trên máy; Google Gemini 3.5 Flash-Lite bóc tách JSON (tiền, ngày, quán); Tự điền form. | Bắt buộc (High) |
 | **FR-08** | **Nhận diện Sản phẩm Camera AI** | CameraX + YOLOv8n TFLite vẽ Bounding Box 18 lớp thời gian thực (35-40 FPS); Trích xuất 27 đặc trưng; Random Forest ONNX gợi ý danh mục < 2ms. | Bắt buộc (High) |
 | **FR-09** | **Báo cáo & Thống kê Tài chính** | Thống kê tổng thu, tổng chi và dòng tiền theo tháng/năm; Biểu đồ tròn PieChart tỷ trọng danh mục; Biểu đồ cột BarChart so sánh 12 tháng. | Bắt buộc (High) |
 
@@ -164,7 +164,7 @@ graph TD
     
     F41 --> F411["4.1.1 Chụp/chọn ảnh hóa đơn từ thư viện"]
     F41 --> F412["4.1.2 Google ML Kit OCR nhận dạng chữ offline (400ms)"]
-    F41 --> F413["4.1.3 Google Gemini 2.5 Flash bóc tách JSON (tiền, ngày, quán)"]
+    F41 --> F413["4.1.3 Google Gemini 3.5 Flash-Lite bóc tách JSON (tiền, ngày, quán)"]
     F41 --> F414["4.1.4 Tự động điền dữ liệu vào form giao dịch"]
     
     F42 --> F421["4.2.1 CameraX thu nhận khung hình liên tục"]

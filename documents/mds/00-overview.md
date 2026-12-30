@@ -9,7 +9,7 @@
 ## 1. Bối cảnh và Mục tiêu hệ thống
 
 Ứng dụng hướng tới giải quyết bài toán quản lý tài chính cá nhân toàn diện trên thiết bị di động, tự động hóa quy trình ghi nhận chi tiêu thủ công bằng hai công nghệ đột phá:
-1. **Thị giác máy tính nhận diện hóa đơn (Invoice OCR Flow):** Ứng dụng Google ML Kit OCR on-device kết hợp biểu thức chính quy (Regex) và cơ chế thông minh Fallback sang Google Gemini 2.5 Flash API để bóc tách Tên cửa hàng, Số tiền, Ngày thanh toán và Danh mục.
+1. **Quét và bóc tách hóa đơn:** Android dùng Google ML Kit OCR để nhận dạng văn bản trên thiết bị. Backend gọi Google Gemini 3.5 Flash-Lite để bóc tách tên cửa hàng, số tiền, ngày và danh mục; `ReceiptParser` dùng Regex làm phương án dự phòng khi Gemini lỗi.
 2. **Thị giác máy tính nhận diện vật phẩm (Object Detection Flow):** Ứng dụng mô hình YOLOv8n TFLite (18 lớp vật phẩm tài chính) phát hiện đồ vật qua Camera thời gian thực, kết hợp mô hình Random Forest (200 cây quyết định trên 27 đặc trưng qua ONNX Runtime Java) để phân loại danh mục chi tiêu tự động.
 
 ---
@@ -36,7 +36,7 @@ flowchart TD
     subgraph DataTier["3. TẦNG DỮ LIỆU & DỊCH VỤ NGOÀI (Data & External Services)"]
         MYSQL[("MySQL 8.0 Database<br/>personal_finance_app (9 Bảng)<br/>InnoDB, utf8mb4_unicode_ci")]
         FIREBASE["🔥 Firebase Authentication<br/>Google OAuth2, Email/Password"]
-        GEMINI["✨ Google Gemini 2.5 Flash API<br/>Structured JSON Parsing Fallback"]
+        GEMINI["✨ Google Gemini 3.5 Flash-Lite API<br/>Primary Structured JSON Parsing"]
         UPLOADS["📁 Local File System Storage<br/>uploads/ (Avatar & Bill Images)"]
     end
 
@@ -62,7 +62,7 @@ flowchart TD
 | :---: | :--- | :--- | :--- |
 | **ACT-01** | **End User (Người dùng cá nhân)** | Con người (Primary Actor) | Người dùng cuối sử dụng ứng dụng di động Android. Sở hữu tài khoản cá nhân, quản lý ví tiền, ghi chép giao dịch, quét ảnh AI, đặt ngân sách và xem báo cáo tài chính. |
 | **ACT-02** | **Firebase Auth Service** | Dịch vụ ngoài (External Actor) | Nền tảng Identity Provider của Google. Xác thực định danh người dùng (Google OAuth2 / Email-Password) và cấp Firebase ID Token (JWT). |
-| **ACT-03** | **Google Gemini AI Service** | Dịch vụ ngoài (External Actor) | Dịch vụ LLM đám mây (Gemini 2.5 Flash). Đóng vai trò Fallback Engine bóc tách thông tin hóa đơn có cấu trúc JSON khi Regex on-device không tìm thấy trường dữ liệu. |
+| **ACT-03** | **Google Gemini AI Service** | Dịch vụ ngoài (External Actor) | Dịch vụ LLM đám mây (Gemini 3.5 Flash-Lite). Phân tích văn bản OCR và trả về dữ liệu hóa đơn có cấu trúc JSON; ReceiptParser trên backend là phương án dự phòng khi Gemini lỗi. |
 | **ACT-04** | **System Scheduler** | Hệ thống nội bộ (Background Actor) | Bộ lập lịch Spring Boot Task Scheduling (`@Scheduled`). Tự động quét và thực thi các giao dịch định kỳ đến hạn vào lúc 00:05 AM hằng ngày. |
 
 ---

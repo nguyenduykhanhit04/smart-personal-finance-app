@@ -43,7 +43,7 @@
 │                                                                             │
 │  [FirebaseAuthFilter] ◀── [Firebase Admin SDK] (Xác thực chữ ký số Token)   │
 │       │                                                                     │
-│  [GeminiService] ───────▶ [Google Gemini 2.5 Flash] (LLM bóc tách JSON)     │
+│  [GeminiService] ───────▶ [Google Gemini 3.5 Flash-Lite] (LLM bóc tách JSON)     │
 │       │                                                                     │
 │  [ProductClassifierService] ──▶ [Microsoft ONNX Runtime Java]               │
 │       │                         (Inference Random Forest < 2ms)             │
@@ -84,7 +84,7 @@
    - 18 nhãn nhị phân: `has_coffee_cup`, `has_bread`, `has_fastfood`...
    - 5 nhóm đếm tần suất: `food_drink_count`, `transport_count`, `shopping_count`, `entertainment_count`, `health_count`.
    - 4 thông số chất lượng nhận diện: `total_objects`, `max_confidence`, `avg_confidence`, `low_confidence_count`.
-2. **Suy luận siêu tốc (< 2ms):** Mô hình Random Forest đã được xuất thành [random_forest_model.onnx](file:///d:/Project/KHMT/DATN/backend/src/main/resources/random_forest_model.onnx) được nạp vào bộ nhớ RAM của Spring Boot.
+2. **Suy luận siêu tốc (< 2ms):** Mô hình Random Forest đã được xuất thành [random_forest_model.onnx](backend\src\main\resources\random_forest_model.onnx) được nạp vào bộ nhớ RAM của Spring Boot.
 3. **Cơ chế phòng vệ thông minh (Graceful Fallback):**
    ```java
    try {
@@ -116,7 +116,7 @@
          │ Gửi rawText lên Backend
          ▼
 [ GeminiService.java (Spring Boot) ]
-  Gửi prompt kỹ thuật ngữ cảnh kèm cấu trúc JSON Schema tới Gemini 2.5 Flash
+  Gửi prompt kỹ thuật ngữ cảnh kèm cấu trúc JSON Schema tới Gemini 3.5 Flash-Lite
          │
          ▼
 [ Google Gemini Generative AI Response ]
@@ -166,7 +166,7 @@
 ## Tích hợp 6: Đóng gói Đa dịch vụ Docker Compose & Xử lý Bộ mã UTF-8
 
 ### Điểm đặc biệt:
-- **Zero-Configuration Quickstart:** Toàn bộ hệ sinh thái (Database MySQL 8.0, Spring Boot Backend Java 21) được cấu hình trọn vẹn trong [docker-compose.yml](file:///d:/Project/KHMT/DATN/docker-compose.yml).
+- **Zero-Configuration Quickstart:** Toàn bộ hệ sinh thái (Database MySQL 8.0, Spring Boot Backend Java 21) được cấu hình trọn vẹn trong [docker-compose.yml](docker-compose.yml).
 - **Chuẩn hóa triệt để Tiếng Việt UTF-8 (Chống lỗi Mojibake):**
   - Cấu hình server MySQL: `--character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci`.
   - Khởi tạo script có: `SET NAMES utf8mb4;`.
@@ -179,7 +179,7 @@
 
 ### 1. Phím tắt cấu hình IP Server (Developer Easter Egg)
 - Thông thường khi phát triển ứng dụng di động kết nối Backend nội bộ, việc đổi IP từ máy ảo (`10.0.2.2`) sang máy thật (`192.168.x.x`) đòi hỏi phải sửa code và build lại app.
-- **Giải pháp trong dự án:** Tại màn hình Đăng nhập ([LoginActivity.kt](file:///d:/Project/KHMT/DATN/android-app/app/src/main/java/com/example/personalfinance/activities/LoginActivity.kt)), **nhấn giữ vào Logo app khoảng 2 giây** sẽ kích hoạt hộp thoại tùy biến địa chỉ IP Server ngay lập tức mà không cần sửa một dòng code nào.
+- **Giải pháp trong dự án:** Tại màn hình Đăng nhập ([LoginActivity.kt](android-app\app\src\main\java\com\example\personalfinance\activities\LoginActivity.kt)), **nhấn giữ vào Logo app khoảng 2 giây** sẽ kích hoạt hộp thoại tùy biến địa chỉ IP Server ngay lập tức mà không cần sửa một dòng code nào.
 
 ### 2. Chuẩn hóa Data Validation & Exception Handling tập trung
 - Các Request DTOs đều được kiểm soát bởi Bean Validation (`@NotNull`, `@NotBlank`, `@PositiveOrZero`).
@@ -214,7 +214,7 @@
    }
    ```
 2. **Quản lý vòng đời Adapter linh hoạt:**
-   Tại [CalendarGridAdapter.kt](file:///d:/Project/KHMT/DATN/android-app/app/src/main/java/com/example/personalfinance/adapters/CalendarGridAdapter.kt), luồng tải ảnh trên lưới lịch sử dụng `adapterScope` tích hợp `SupervisorJob()`, tự động gọi `cancel()` khi RecyclerView bị gỡ bỏ (`onDetachedFromRecyclerView`).
+   Tại [CalendarGridAdapter.kt](android-app\app\src\main\java\com\example\personalfinance\adapters\CalendarGridAdapter.kt), luồng tải ảnh trên lưới lịch sử dụng `adapterScope` tích hợp `SupervisorJob()`, tự động gọi `cancel()` khi RecyclerView bị gỡ bỏ (`onDetachedFromRecyclerView`).
 
 ---
 
@@ -244,7 +244,7 @@
 | :--- | :--- | :--- |
 | **Nhận diện sản phẩm** | Gửi ảnh lên Cloud Server (Độ trễ cao) | **YOLOv8 TFLite On-Device + CameraX** (Thời gian thực 30+ FPS) |
 | **Phân loại danh mục** | Gán cứng if-else đơn giản | **Random Forest qua ONNX Runtime Java** (< 2ms) + Fallback |
-| **Quét hóa đơn** | Regex trích xuất văn bản thô dễ sai sót | **Google ML Kit OCR + Google Gemini 2.5 Flash LLM** |
+| **Quét hóa đơn** | Regex trích xuất văn bản thô dễ sai sót | **Google ML Kit OCR + Google Gemini 3.5 Flash-Lite LLM** |
 | **Xác thực người dùng**| Lưu mật khẩu MD5/Bcrypt tại CSDL cục bộ | **Firebase Auth + JWT Stateless Token Verification** |
 | **Quản lý đa luồng Mobile**| Java raw Thread / Handler (Dễ rò rỉ bộ nhớ) | **Kotlin Coroutines + LifecycleScope** (Tự hủy luồng an toàn) |
 | **Giao dịch định kỳ** | Cronjob chạy ngầm khó kiểm thử demo | **Tự động Cron 00:00 + Quick Trigger API / Tiện ích kích hoạt** |

@@ -129,7 +129,7 @@ Từ kết quả bounding boxes và độ tin cậy của YOLO, hàm `compute_fe
 
 Bên cạnh nhận diện sản phẩm, đồ án tích hợp thêm luồng quét hóa đơn:
 1. **Google ML Kit OCR (Android On-Device):** Chụp ảnh hóa đơn $\rightarrow$ Nhận diện văn bản thô dạng khối siêu tốc mà không tốn cước mạng.
-2. **Backend Spring Boot (`GeminiService.java`):** Gửi văn bản OCR kèm JSON Schema nghiêm ngặt đến **Gemini 2.5 Flash API**.
+2. **Backend Spring Boot (`GeminiService.java`):** Gửi văn bản OCR kèm JSON Schema nghiêm ngặt đến **Gemini 3.5 Flash-Lite API**.
 3. **Trích xuất thông tin cấu trúc:** AI trả về JSON chuẩn gồm: *Tên cửa hàng (merchant), Tổng tiền thanh toán (amount), Ngày hóa đơn (date), và Danh mục gợi ý (category)*.
 4. **Cơ chế Fallback thông minh (`ReceiptParser.java`):** Nếu mất mạng hoặc chưa cấu hình Gemini API, Backend tự động chuyển sang bộ tách chữ cục bộ bằng Biểu thức chính quy (Regex Heuristic) mà không gây gián đoạn ứng dụng.
 

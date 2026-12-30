@@ -41,7 +41,7 @@ Sơ đồ ngữ cảnh mô tả mối quan hệ trao đổi thông tin tổng qu
 flowchart LR
     E1["👤 E1: Người dùng cá nhân"]
     E2["🔥 E2: Firebase Auth Service"]
-    E3["✨ E3: Google Gemini 2.5 Flash"]
+    E3["✨ E3: Google Gemini 3.5 Flash-Lite"]
 
     P0(("0.0<br/>HỆ THỐNG QUẢN LÝ<br/>TÀI CHÍNH CÁ NHÂN<br/>TÍCH HỢP AI"))
 
@@ -213,13 +213,13 @@ flowchart TD
 ```mermaid
 flowchart TD
     E1["👤 Người dùng"]
-    E3["✨ Gemini 2.5 Flash"]
+    E3["✨ Gemini 3.5 Flash-Lite"]
 
     subgraph INVOICE_PIPELINE["Nhánh A: Xử lý Hóa đơn (OCR)"]
         P41(("4.1<br/>Tiền xử lý ảnh"))
         P42(("4.2<br/>ML Kit OCR<br/>On-device"))
         P43(("4.3<br/>Bộ lọc Regex<br/>Tài chính"))
-        P44(("4.4<br/>Gemini Fallback<br/>Bóc tách JSON"))
+        P44(("4.4<br/>Gemini chính, Regex dự phòng<br/>Bóc tách JSON"))
         P45(("4.5<br/>Trích xuất 27 Vector<br/>& Phân loại RF"))
     end
 

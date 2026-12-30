@@ -20,7 +20,7 @@ Khảo sát thực tiễn cho thấy trên 80% người dùng từ bỏ thói qu
 | Tiêu chí so sánh | Money Lover | Sổ Thu Chi MISA | Spendee | **Hệ thống của đề tài** |
 | :--- | :--- | :--- | :--- | :--- |
 | **Ghi chép thủ công** | Đầy đủ, nhiều bước | Đầy đủ, phức tạp | Đầy đủ, trực quan | Tối ưu, nhanh chóng |
-| **Quét hóa đơn (OCR)** | Có (Bản trả phí VIP đắt) | Có (Thu phí định kỳ) | Không có | **Tích hợp sẵn (ML Kit + Gemini 2.5 Flash)** |
+| **Quét hóa đơn (OCR)** | Có (Bản trả phí VIP đắt) | Có (Thu phí định kỳ) | Không có | **Tích hợp sẵn (ML Kit + Gemini 3.5 Flash-Lite)** |
 | **Nhận diện sản phẩm qua Camera AI** | **Hoàn toàn không có** | **Hoàn toàn không có** | **Hoàn toàn không có** | **YOLOv8 On-Device thời gian thực (34–42 FPS)** |
 | **Gợi ý danh mục tự động** | Dựa trên quy tắc cứng | Dựa trên quy tắc cứng | Học máy cơ bản | **Random Forest ONNX Backend (<2ms)** |
 | **Bảo mật & Đồng bộ** | Đăng nhập tài khoản | Đăng nhập tài khoản | Đăng nhập tài khoản | **Firebase Auth + JWT Stateless an toàn** |
@@ -40,9 +40,9 @@ Khảo sát thực tiễn cho thấy trên 80% người dùng từ bỏ thói qu
 - **Bộ đặc trưng:** Trích xuất 27 đặc trưng kỹ thuật bao gồm: mã lớp vật thể YOLO, độ tin cậy, thời gian trong ngày (giờ, buổi sáng/chiều/tối), ngày trong tuần, loại ví thanh toán, số tiền dự kiến, độ dài tên.
 - **Nhúng Java Backend:** Mô hình được xuất từ Scikit-Learn sang chuẩn mở `.onnx` và nạp trực tiếp vào RAM JVM thông qua `onnxruntime` Java API, cho phép suy luận phân loại danh mục dưới 2ms, loại bỏ hoàn toàn chi phí khởi tạo tiến trình Python ngoài.
 
-### 1.3.3. Kỹ thuật quét hóa đơn OCR kết hợp Google Gemini 2.5 Flash LLM
+### 1.3.3. Kỹ thuật quét hóa đơn OCR kết hợp Google Gemini 3.5 Flash-Lite LLM
 - **Giai đoạn 1 (Offline OCR):** Thư viện Google ML Kit Text Recognition quét toàn bộ văn bản từ hóa đơn trên điện thoại chỉ trong 300-400ms mà không tốn dữ liệu mạng.
-- **Giai đoạn 2 (Semantic Extraction):** Chuỗi văn bản thô được gửi lên Backend và nạp vào mô hình ngôn ngữ lớn Google Gemini 2.5 Flash với System Prompt chuyên dụng yêu cầu trích xuất cấu trúc JSON:
+- **Giai đoạn 2 (Semantic Extraction):** Chuỗi văn bản thô được gửi lên Backend và nạp vào mô hình ngôn ngữ lớn Google Gemini 3.5 Flash-Lite với System Prompt chuyên dụng yêu cầu trích xuất cấu trúc JSON:
   ```json
   {
     "merchant": "Highlands Coffee",
@@ -65,7 +65,7 @@ Khảo sát thực tiễn cho thấy trên 80% người dùng từ bỏ thói qu
 1. **Module 1 - Xác thực & Quản lý Tài khoản Ví:** Đăng nhập Email/Google 1 chạm, quản lý đa ví tài chính (Tiền mặt, Ngân hàng, Ví điện tử), chuyển tiền giữa các ví.
 2. **Module 2 - Quản lý Giao dịch Thu Chi & Danh mục:** CRUD thu/chi, tự động cập nhật số dư thời gian thực, quản lý danh mục phân cấp tiếng Việt.
 3. **Module 3 - Quản lý Ngân sách Cảnh báo & Giao dịch Định kỳ:** Đặt hạn mức chi tiêu, cảnh báo đổi màu 3 cấp độ (<80%, 80-100%, >100%), lịch lặp tự động bằng Cronjob 00:00.
-4. **Module 4 - Phân hệ Trí tuệ Nhân tạo Thông minh:** Camera AI nhận diện vật thể YOLOv8n On-Device, Random Forest ONNX gợi ý danh mục, OCR ML Kit + Gemini 2.5 Flash trích xuất hóa đơn.
+4. **Module 4 - Phân hệ Trí tuệ Nhân tạo Thông minh:** Camera AI nhận diện vật thể YOLOv8n On-Device, Random Forest ONNX gợi ý danh mục, OCR ML Kit + Gemini 3.5 Flash-Lite trích xuất hóa đơn.
 5. **Module 5 - Báo cáo Thống kê Tài chính Trực quan:** Biểu đồ PieChart cơ cấu danh mục và BarChart biến động thu chi 12 tháng bằng thư viện MPAndroidChart.
 
 ---
@@ -78,7 +78,7 @@ Khảo sát thực tiễn cho thấy trên 80% người dùng từ bỏ thói qu
 - **FR-01: Quản lý xác thực người dùng:** Đăng ký, đăng nhập qua Email/Password và Google One-Tap Sign-In; cập nhật thông tin cá nhân.
 - **FR-02: Quản lý tài khoản ví:** Khởi tạo, chỉnh sửa, xóa ví; xem số dư; chuyển tiền giữa các ví kèm ghi log giao dịch kép.
 - **FR-03: Quản lý giao dịch thu chi:** Thêm mới giao dịch thu/chi; đính kèm ảnh chứng từ; lọc giao dịch theo ngày, tháng, ví.
-- **FR-04: Quét hóa đơn thông minh (OCR + AI):** Chụp hóa đơn; ML Kit nhận dạng text offline; Gemini 2.5 Flash bóc tách tổng tiền, ngày, nơi bán; tự điền form giao dịch.
+- **FR-04: Quét hóa đơn thông minh (OCR + AI):** Chụp hóa đơn; ML Kit nhận dạng text offline; Gemini 3.5 Flash-Lite bóc tách tổng tiền, ngày, nơi bán; tự điền form giao dịch.
 - **FR-05: Nhận diện sản phẩm qua Camera AI:** CameraX phân tích luồng video; YOLOv8n TFLite nhận diện 18 lớp sản phẩm thời gian thực; Random Forest gợi ý danh mục chi tiêu.
 - **FR-06: Quản lý ngân sách & Cảnh báo:** Thiết lập hạn mức ngân sách tháng; thanh tiến độ đổi màu 3 cấp độ; thông báo cảnh báo khi chi tiêu vượt ngưỡng.
 - **FR-07: Giao dịch định kỳ & Báo cáo:** Cấu hình giao dịch lặp chu kỳ (ngày, tuần, tháng); cronjob chạy tự động 00:00; báo cáo trực quan PieChart và BarChart.
@@ -87,7 +87,7 @@ Khảo sát thực tiễn cho thấy trên 80% người dùng từ bỏ thói qu
 - **Hiệu năng (Performance):** Tốc độ phản hồi API < 200ms; nhận diện Camera AI đạt 34–42 FPS; suy luận ONNX < 2ms; bóc tách hóa đơn < 2.5s.
 - **Bảo mật (Security):** Toàn bộ giao tiếp qua HTTPS/TLS; xác thực Stateless qua Firebase JWT Token; mật khẩu băm chuẩn an toàn.
 - **Tương thích (Compatibility):** Hỗ trợ Android 7.0 đến Android 14 (API level 24 đến 34); tương thích cấu hình 4KB Page Size của AVD mới.
-- **Độ tin cậy & Ổn định:** Bộ test tự động đạt 78/78 Tests passed (100%); cơ chế tự động khôi phục kết nối HikariCP khi mất mạng tạm thời.
+- **Độ tin cậy & Ổn định:** Bộ test tự động đạt 90/90 Tests passed (100%); cơ chế tự động khôi phục kết nối HikariCP khi mất mạng tạm thời.
 
 ## 2.2. Thiết kế chức năng hệ thống
 
@@ -205,7 +205,7 @@ graph TB
     subgraph "TẦNG 3: DATABASE & DỊCH VỤ ĐÁM MÂY"
         DB[(MySQL 8.0 Database utf8mb4)]
         FB[Google Firebase Authentication]
-        GEMINI[Google Gemini 2.5 Flash API]
+        GEMINI[Google Gemini 3.5 Flash-Lite API]
     end
 
     REPO -- "HTTPS REST API (JSON)" --> GW
@@ -250,7 +250,7 @@ sequenceDiagram
     participant App as Android Client
     participant MLKit as Google ML Kit OCR (Offline)
     participant Backend as Spring Boot API
-    participant Gemini as Gemini 2.5 Flash LLM
+    participant Gemini as Gemini 3.5 Flash-Lite LLM
     participant DB as MySQL Database
 
     User->>App: Chụp ảnh hóa đơn mua hàng
@@ -517,7 +517,7 @@ backend/src/main/java/com/finance/backend/
 ├── security/         # FirebaseAuthFilter, SecurityConfig
 ├── ai/
 │   ├── OnnxModelService.kt      # Nhúng ONNX Runtime Java phân loại danh mục
-│   └── GeminiExtractionService.kt # Gọi Google Gemini 2.5 Flash API
+│   └── GeminiExtractionService.kt # Gọi Google Gemini 3.5 Flash-Lite API
 ├── scheduler/        # RecurringTransactionScheduler (Cronjob 00:00)
 └── exception/        # GlobalExceptionHandler (@RestControllerAdvice)
 ```

@@ -193,7 +193,7 @@ Xây dựng một ứng dụng quản lý tài chính cá nhân trên nền tả
 
 **Mô hình Ngôn ngữ Lớn (Large Language Model – LLM)** là mô hình AI được huấn luyện trên lượng dữ liệu văn bản khổng lồ, có khả năng hiểu và sinh ngôn ngữ tự nhiên ở mức độ cao.
 
-**Google Gemini** là nền tảng AI đa phương thức (multimodal) thế hệ mới của Google. Đề tài sử dụng **Gemini 2.5 Flash** – phiên bản tối ưu tốc độ – để phân tích văn bản hóa đơn thô trích xuất từ OCR. Gemini nhận prompt kỹ thuật kèm JSON Schema và trả về dữ liệu có cấu trúc (tên cửa hàng, số tiền, ngày tháng, danh mục), giải quyết triệt để vấn đề hóa đơn bị nhăn, rách, font chữ phức tạp mà regex truyền thống không xử lý được.
+**Google Gemini** là nền tảng AI đa phương thức (multimodal) thế hệ mới của Google. Đề tài sử dụng **Gemini 3.5 Flash-Lite** – phiên bản tối ưu tốc độ – để phân tích văn bản hóa đơn thô trích xuất từ OCR. Gemini nhận prompt kỹ thuật kèm JSON Schema và trả về dữ liệu có cấu trúc (tên cửa hàng, số tiền, ngày tháng, danh mục), giải quyết triệt để vấn đề hóa đơn bị nhăn, rách, font chữ phức tạp mà regex truyền thống không xử lý được.
 
 ### 1.5.8. Thuật toán Random Forest
 
