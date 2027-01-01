@@ -35,7 +35,7 @@ Sau 15 tuần nghiên cứu, thiết kế và phát triển theo đúng lộ tr�
    - 9 bảng quan hệ chuẩn hóa 3NF, hỗ trợ hoàn hảo bộ mã tiếng Việt `utf8mb4_unicode_ci` và tự động dọn rác liên đới qua khóa ngoại `CASCADE`.
 4. **Bộ mô hình Trí tuệ Nhân tạo đã huấn luyện:**
    - File `my_model.tflite` (YOLOv8n On-Device, dung lượng 6.3 MB, mAP@0.5 đạt 87.6%).
-   - File `random_forest_model.onnx` (Random Forest 200 cây, dung lượng 768 KB, độ chính xác kiểm thử 94.21%, F1-Macro 0.938).
+   - File `random_forest_model.onnx` (Random Forest 200 cây, dung lượng 768.2 KB, độ chính xác kiểm thử 94,17%, Macro F1 0,868).
 
 ### 4.1.3. Bảng đối chiếu kết quả so với các mục tiêu ban đầu
 
@@ -43,7 +43,7 @@ Sau 15 tuần nghiên cứu, thiết kế và phát triển theo đúng lộ tr�
 |:---:|:---|:---|:---:|
 | 1 | Quản lý thu chi toàn diện, đa ví tài chính, ngân sách cảnh báo và giao dịch định kỳ. | Hoàn thành 100%: Quản lý 3 loại ví, giao dịch cộng/trừ số dư tự động, ngân sách đổi màu 3 cấp độ (<80%, 80-100%, >100%), lịch lặp định kỳ linh hoạt. | **Đạt xuất sắc** |
 | 2 | Tích hợp YOLOv8 On-Device nhận diện sản phẩm qua Camera thời gian thực. | Hoàn thành 100%: Nhận diện 18 lớp mặt hàng qua CameraX + TFLite, tốc độ đạt 34 – 42 FPS, vẽ bounding box trực tiếp mượt mà. | **Đạt xuất sắc** |
-| 3 | Pipeline AI 2 giai đoạn kết hợp YOLOv8 và Random Forest (ONNX Java Backend) gợi ý danh mục chi tiêu. | Hoàn thành 100%: Trích xuất 27 đặc trưng, suy luận phân loại qua Microsoft ONNX Runtime Java dưới 2ms, độ chính xác 94.21%. | **Đạt xuất sắc** |
+| 3 | Pipeline AI 2 giai đoạn kết hợp YOLOv8 và Random Forest (ONNX Java Backend) gợi ý danh mục chi tiêu. | Hoàn thành: Trích xuất 27 đặc trưng; Accuracy holdout 94,17%, Macro F1 0,868; Accuracy trung bình 5-fold 95,25% ± 1,98%. | Đã đánh giá |
 | 4 | Quét hóa đơn thông minh OCR (ML Kit) kết hợp Mô hình Ngôn ngữ Lớn (Gemini AI). | Hoàn thành 100%: OCR Offline trong 400ms, Gemini 3.5 Flash-Lite bóc tách đúng JSON tổng tiền, ngày, danh mục trong 2.5 giây. | **Đạt xuất sắc** |
 | 5 | Module báo cáo trực quan với biểu đồ PieChart, BarChart đa chiều. | Hoàn thành 100%: MPAndroidChart hiển thị tỷ trọng danh mục (PieChart) và tương quan thu chi 12 tháng (BarChart). | **Đạt xuất sắc** |
 

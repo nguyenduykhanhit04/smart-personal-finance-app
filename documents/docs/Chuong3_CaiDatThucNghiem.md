@@ -196,7 +196,7 @@ Nhận diện vật thể bằng YOLO chỉ cho biết *"ảnh chứa vật th�
    - 4 đặc trưng thống kê độ tin cậy (`confidence_stats`): `total_objects`, `max_confidence`, `avg_confidence`, `low_confidence_count`.
 2. **Huấn luyện mô hình Random Forest (`train_rf.py`):**
    - Huấn luyện bằng thư viện Scikit-learn với **200 cây quyết định** (`n_estimators = 200`), độ sâu tối đa `max_depth = 20`, `min_samples_leaf = 3`, `class_weight = 'balanced'`.
-   - Kết quả đạt độ chính xác huấn luyện **98.45%** và độ chính xác kiểm thử **94.21%** (chênh lệch chỉ 4.24%, an toàn không bị overfitting).
+   - Kết quả trên lần chia train/test cố định đạt độ chính xác huấn luyện **98,02%** và độ chính xác kiểm thử **94,17%** (chênh lệch 3,85%).
 3. **Xuất mô hình sang định dạng chuẩn ONNX (`convert_rf.py`):**
    - Sử dụng thư viện `skl2onnx`, mô hình Python được tuần tự hóa sang file nhị phân chuẩn mở `random_forest_model.onnx` với `target_opset = 12` (dung lượng 768 KB).
 
@@ -265,9 +265,10 @@ Toàn bộ các nghiệp vụ trọng yếu và các tầng API Controller của
 ### 3.4.2. Đánh giá độ chính xác của các mô hình học máy
 
 1. **Hiệu năng mô hình phân loại danh mục Random Forest (200 cây):**
-   - **Độ chính xác trên tập kiểm thử (Testing Accuracy):** **94.21%**
-   - **Điểm F1-Macro trung bình qua 5 Folds Cross-Validation:** **0.938**
-   - **Độ tin cậy dự đoán trung bình (Confidence Score):** **91.68%**
+   - **Độ chính xác trên tập kiểm thử cố định (226/240):** **94,17%**
+   - **Accuracy trung bình qua 5-fold cross-validation:** **95,25% ± 1,98%**
+   - **Macro F1 trên tập kiểm thử cố định:** **0,868**; trung bình 5-fold cross-validation: **0,892 ± 0,039**
+   - **Độ tin cậy dự đoán trung bình trên tập kiểm thử:** **95,07%**
    - Chi tiết điểm F1 theo từng danh mục:
      - Danh mục Ăn uống: **F1 = 0.96**
      - Danh mục Di chuyển: **F1 = 0.94**
@@ -325,5 +326,5 @@ Căn cứ theo đúng tiến độ và nội dung cam kết trong **Kế hoạch
 
 1. Hoàn thành **Nội dung 3**: Thiết lập môi trường chuẩn mực (Android Studio, IntelliJ IDEA, Docker Compose), xây dựng CSDL 9 bảng chuẩn 3NF và cấu hình xác thực đa tầng Firebase Token an toàn.
 2. Hoàn thành **Nội dung 4**: Lập trình hoàn chỉnh 7 phân hệ nghiệp vụ tài chính cốt lõi (Đăng nhập/Đăng ký, Quản lý ví, Giao dịch thu chi, Danh mục, Ngân sách cảnh báo đổi màu, Giao dịch định kỳ) theo ngôn ngữ thiết kế cao cấp Obsidian Dark Theme.
-3. Hoàn thành **Nội dung 5**: Huấn luyện thành công mô hình YOLOv8n (mAP@0.5 đạt 87.6%) chuyển đổi sang TFLite chạy On-Device (34 – 42 FPS); huấn luyện mô hình Random Forest 200 cây (F1 đạt 0.938) tích hợp qua Microsoft ONNX Runtime Java suy luận siêu tốc dưới 2ms; hoàn thiện chức năng quét hóa đơn thông minh OCR + Gemini LLM dưới 2.5 giây; hoàn thành module báo cáo trực quan MPAndroidChart.
+3. Hoàn thành **Nội dung 5**: Huấn luyện mô hình YOLOv8n chuyển đổi sang TFLite chạy On-Device; mô hình Random Forest 200 cây đạt 94,17% Accuracy và 0,868 Macro F1 trên tập kiểm thử cố định, tích hợp qua Microsoft ONNX Runtime Java; hoàn thiện chức năng quét hóa đơn OCR + Gemini và module báo cáo trực quan MPAndroidChart.
 4. Kiểm thử phần mềm tự động đạt **90/90 Test cases passed (100%)**, hệ thống vận hành ổn định, chính xác và có hiệu năng cao trên cả thiết bị thật và môi trường máy chủ container.

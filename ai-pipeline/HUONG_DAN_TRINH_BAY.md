@@ -13,7 +13,7 @@
    - [Bước 1: Huấn luyện và lượng tử hóa YOLOv8](#bước-1-huấn-luyện-và-lượng-tử-hóa-yolov8-on-device)
    - [Bước 2: Kỹ thuật trích xuất đặc trưng 27 chiều (Feature Engineering)](#bước-2-kỹ-thuật-trích-xuất-đặc-trưng-27-chiều-feature-engineering)
    - [Bước 3: Huấn luyện Random Forest Classifier](#bước-3-huấn-luyện-random-forest-classifier)
-   - [Bước 4: Đánh giá mô hình (Cross-Validation, Accuracy > 95%)](#bước-4-đánh-giá-mô-hình-cross-validation-accuracy--95)
+ - [Bước 4: Đánh giá mô hình (Cross-Validation)](#bước-4-đánh-giá-mô-hình-cross-validation)
    - [Bước 5: Đóng gói ONNX và triển khai Spring Boot](#bước-5-đóng-gói-onnx-và-triển-khai-spring-boot)
 4. [Tích hợp Pipeline quét hóa đơn (OCR + Gemini AI)](#4-tích-hợp-pipeline-quét-hóa-đơn-ocr--gemini-ai)
 5. [Bộ câu hỏi phản biện thường gặp của Hội đồng & Câu trả lời chuẩn](#5-bộ-câu-hỏi-phản-biện-thường-gặp-của-hội-đồng--câu-trả-lời-chuẩn)
@@ -107,11 +107,11 @@ Từ kết quả bounding boxes và độ tin cậy của YOLO, hàm `compute_fe
   * `min_samples_leaf = 3`: Mỗi nút lá tối thiểu 3 mẫu dữ liệu.
   * `class_weight = 'balanced'`: Tự động cân bằng trọng số giữa các nhóm danh mục.
 
-### Bước 4: Đánh giá mô hình (Cross-Validation, Accuracy > 95%)
+### Bước 4: Đánh giá mô hình (Cross-Validation)
 * Mã nguồn: `evaluate_rf.py`.
 * Phương pháp kiểm định: **Stratified 5-Fold Cross Validation** (Kiểm tra chéo 5 lần có phân tầng để giữ nguyên tỷ lệ phân bố giữa các lớp).
 * **Kết quả đạt được:**
-  * Độ chính xác tổng thể (**Accuracy**): **> 95%**.
+  * Accuracy trung bình 5-fold: **95,25% ± 1,98%**.
   * Điểm số **Macro F1-Score**: Cân bằng đồng đều trên cả 6 nhóm danh mục chi tiêu.
   * Đã xuất biểu đồ ma trận nhầm lẫn (`confusion_matrix.png`) và mức độ quan trọng của đặc trưng (`feature_importance.png`) trong thư mục `ai-pipeline/outputs/`.
 
